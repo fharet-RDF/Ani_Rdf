@@ -13,6 +13,12 @@
     body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f1f5f9; color: #0f172a; }
     .safe-pb { padding-bottom: calc(env(safe-area-inset-bottom, 8px) + 78px); }
     #bottom-nav { padding-bottom: env(safe-area-inset-bottom, 8px); }
+    @media (min-width: 1024px) {
+      .safe-pb { padding-bottom: 32px; }
+      #bottom-nav { padding-bottom: 16px; }
+    }
+    .autocomplete-list::-webkit-scrollbar { width: 5px; }
+    .autocomplete-list::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
     @media print {
       body * { visibility: hidden; }
       #print-area, #print-area * { visibility: visible; }
@@ -21,7 +27,7 @@
     }
   </style>
 </head>
-<body class="min-h-screen safe-pb">
+<body class="min-h-screen overflow-x-hidden safe-pb">
 
   <!-- ==================== AREA KHUSUS CETAK PDF / STRUK ==================== -->
   <div id="print-area" class="hidden"></div>
@@ -127,8 +133,8 @@
   <!-- ==================== APLIKASI UTAMA ==================== -->
   <div id="app-shell" class="hidden no-print">
     <!-- Header -->
-    <header id="app-header" class="bg-teal-900 text-white px-4 py-3 sticky top-0 z-30 shadow">
-      <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
+    <header id="app-header" class="bg-teal-900 text-white px-4 md:px-6 py-3 sticky top-0 z-30 shadow">
+      <div class="max-w-3xl md:max-w-5xl lg:max-w-none mx-auto flex items-center justify-between gap-2">
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="font-bold text-base leading-tight truncate">Ani_Rdf digital</h1>
@@ -165,7 +171,7 @@
       </div>
     </header>
 
-    <main class="max-w-3xl mx-auto p-4 space-y-4">
+    <main class="max-w-3xl md:max-w-5xl lg:max-w-6xl lg:ml-56 mx-auto p-4 md:p-6 space-y-4 md:space-y-5">
 
       <!-- TAB 1: RINGKASAN / BERANDA -->
       <section id="tab-home" class="tab-panel space-y-4">
@@ -200,7 +206,7 @@
               <h2 class="font-bold text-sm text-slate-800">Ringkasan Transaksi Hari Ini</h2>
               <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Shift Kasir</span>
             </div>
-            <div class="grid grid-cols-2 gap-2.5">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5">
               <div class="bg-amber-50 border border-amber-200 rounded-xl p-3">
                 <p class="text-[11px] font-semibold text-amber-800">Pulsa / Token Tunai</p>
                 <p id="ks-pulsa-total" class="text-base font-bold text-slate-900 mt-0.5">Rp 0</p>
@@ -229,7 +235,7 @@
           </div>
 
           <!-- Tombol Cepat Kasir -->
-          <div class="grid grid-cols-2 gap-2.5">
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5">
             <button onclick="openPulsaTunaiModal()" class="bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs py-3.5 px-3 rounded-2xl shadow-sm flex items-center justify-center gap-2">
               <i class="fa-solid fa-bolt"></i> Jual Pulsa / Token
             </button>
@@ -245,10 +251,13 @@
           </div>
         </div>
 
-        <!-- 4 Tempat Modal / Dompet (Admin Always, Kasir hanya jika diizinkan Admin) -->
-        <div id="wallets-section" class="space-y-2">
+        <!-- 4 Tempat Uang Fisik / Dompet (Admin Always, Kasir hanya jika diizinkan Admin) -->
+        <div id="wallets-section" class="space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="font-bold text-sm text-slate-800">Modal di 4 Tempat</h2>
+            <div>
+              <h2 class="font-bold text-sm text-slate-800">Uang Fisik di 4 Tempat</h2>
+              <p class="text-[10px] text-slate-500 admin-only">Saldo nyata di tangan/rekening (termasuk uang lebih dari laba yg sudah dibayar)</p>
+            </div>
             <div class="flex items-center gap-3 text-xs font-semibold">
               <button id="btn-open-mutasi" onclick="openMutasiModal()" class="text-sky-700 hover:underline">
                 <i class="fa-solid fa-arrow-right-arrow-left mr-0.5"></i> Mutasi Saldo
@@ -258,142 +267,184 @@
               </button>
             </div>
           </div>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <div class="bg-gradient-to-br from-emerald-700 to-teal-800 text-white rounded-2xl p-3 shadow-sm">
-              <p class="text-[10px] text-emerald-100"><i class="fa-solid fa-money-bill-wave mr-1"></i>Tunai / Cash</p>
-              <p id="w-tunai" class="text-sm sm:text-base font-bold mt-1">Rp 0</p>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 md:gap-3">
+            <div class="bg-gradient-to-br from-emerald-700 to-teal-800 text-white rounded-2xl p-3.5 md:p-4 shadow-sm">
+              <p class="text-[11px] text-emerald-100"><i class="fa-solid fa-money-bill-wave mr-1"></i>Tunai / Cash</p>
+              <p id="w-tunai" class="text-sm sm:text-base md:text-lg font-bold mt-1">Rp 0</p>
             </div>
-            <div class="bg-gradient-to-br from-sky-600 to-blue-700 text-white rounded-2xl p-3 shadow-sm">
-              <p class="text-[10px] text-sky-100"><i class="fa-solid fa-wallet mr-1"></i>DANA</p>
-              <p id="w-dana" class="text-sm sm:text-base font-bold mt-1">Rp 0</p>
+            <div class="bg-gradient-to-br from-sky-600 to-blue-700 text-white rounded-2xl p-3.5 md:p-4 shadow-sm">
+              <p class="text-[11px] text-sky-100"><i class="fa-solid fa-wallet mr-1"></i>DANA</p>
+              <p id="w-dana" class="text-sm sm:text-base md:text-lg font-bold mt-1">Rp 0</p>
             </div>
-            <div class="bg-gradient-to-br from-indigo-700 to-blue-900 text-white rounded-2xl p-3 shadow-sm">
-              <p class="text-[10px] text-indigo-100"><i class="fa-solid fa-building-columns mr-1"></i>BCA / myBCA</p>
-              <p id="w-bca" class="text-sm sm:text-base font-bold mt-1">Rp 0</p>
+            <div class="bg-gradient-to-br from-indigo-700 to-blue-900 text-white rounded-2xl p-3.5 md:p-4 shadow-sm">
+              <p class="text-[11px] text-indigo-100"><i class="fa-solid fa-building-columns mr-1"></i>BCA / myBCA</p>
+              <p id="w-bca" class="text-sm sm:text-base md:text-lg font-bold mt-1">Rp 0</p>
             </div>
-            <div class="bg-gradient-to-br from-amber-500 to-orange-600 text-white rounded-2xl p-3 shadow-sm">
-              <p class="text-[10px] text-amber-100"><i class="fa-solid fa-mobile-screen-button mr-1"></i>Agen Pulsa</p>
-              <p id="w-agen" class="text-sm sm:text-base font-bold mt-1">Rp 0</p>
+            <div class="bg-gradient-to-br from-amber-500 to-orange-600 text-white rounded-2xl p-3.5 md:p-4 shadow-sm">
+              <p class="text-[11px] text-amber-100"><i class="fa-solid fa-mobile-screen-button mr-1"></i>Agen Pulsa</p>
+              <p id="w-agen" class="text-sm sm:text-base md:text-lg font-bold mt-1">Rp 0</p>
             </div>
           </div>
-          <div class="bg-white rounded-xl px-3.5 py-2.5 border border-slate-200 flex items-center justify-between text-xs">
-            <span class="text-slate-600 font-medium">Total Modal (4 Tempat)</span>
-            <span id="w-total" class="font-bold text-sm text-slate-900">Rp 0</span>
+          <div class="bg-white rounded-xl px-4 py-2.5 border border-slate-200 flex items-center justify-between text-xs">
+            <span class="text-slate-600 font-medium">Total Uang Fisik (4 Tempat)</span>
+            <span id="w-total" class="font-bold text-sm md:text-base text-slate-900">Rp 0</span>
           </div>
         </div>
 
-        <!-- KARTU TOTAL UNTUNG & AMBIL KEUNTUNGAN (ADMIN ONLY) -->
-        <div class="admin-only bg-gradient-to-r from-emerald-600 to-teal-700 text-white rounded-2xl p-4 shadow-sm flex items-center justify-between gap-3">
-          <div class="min-w-0">
-            <p class="text-[11px] text-emerald-100 font-medium"><i class="fa-solid fa-coins mr-1"></i>Total Untung Tersedia (Bisa Diambil)</p>
-            <p id="sum-profit" class="text-xl font-bold mt-0.5">Rp 0</p>
-            <p id="sum-profit-sub" class="text-[10px] text-emerald-100 mt-0.5">Akumulasi untung pulsa/token &amp; lainnya</p>
-          </div>
-          <button onclick="openAmbilUntungModal()" class="bg-white text-teal-800 hover:bg-emerald-50 text-xs font-bold px-3.5 py-2.5 rounded-xl shadow shrink-0">
-            <i class="fa-solid fa-hand-holding-dollar mr-1"></i> Ambil Untung
-          </button>
-        </div>
+        <!-- Grid 2 Kolom di Tablet (lg:) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-start">
+          <!-- Kolom Kiri -->
+          <div class="lg:col-span-7 space-y-4">
+            <!-- KARTU TOTAL UNTUNG (TERPISAH DARI MODAL) + AMBIL UNTUNG & BIAYA ADMIN (ADMIN ONLY) -->
+            <div class="admin-only bg-gradient-to-br from-emerald-600 to-teal-700 text-white rounded-2xl p-4 md:p-5 shadow-sm space-y-3">
+              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <p class="text-[11px] text-emerald-100 font-medium"><i class="fa-solid fa-coins mr-1"></i>Total Untung Tersedia (Selisih Laba Penjualan)</p>
+                  <p id="sum-profit" class="text-2xl font-bold mt-0.5">Rp 0</p>
+                  <p id="sum-profit-sub" class="text-[11px] text-emerald-100/90 mt-1">Dihitung terpisah dari laba penjualan (tidak masuk catatan modal)</p>
+                </div>
+                <div class="flex sm:flex-col gap-2 shrink-0">
+                  <button onclick="openAmbilUntungModal()" class="flex-1 sm:flex-none bg-white text-teal-800 hover:bg-emerald-50 text-xs font-bold px-3.5 py-2.5 rounded-xl shadow">
+                    <i class="fa-solid fa-hand-holding-dollar mr-1"></i> Ambil Untung
+                  </button>
+                  <button onclick="openBiayaAdminModal()" class="flex-1 sm:flex-none bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm">
+                    <i class="fa-solid fa-building-columns mr-1"></i> Biaya Admin
+                  </button>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2 text-[11px]">
+                <div class="bg-white/15 rounded-xl px-3 py-2">
+                  <span class="text-emerald-100 block">Sudah di Fisik (est.)</span>
+                  <span id="sum-profit-cash" class="font-bold text-sm">Rp 0</span>
+                </div>
+                <div class="bg-white/15 rounded-xl px-3 py-2">
+                  <span class="text-emerald-100 block">Masih di Piutang (est.)</span>
+                  <span id="sum-profit-pending" class="font-bold text-sm">Rp 0</span>
+                </div>
+              </div>
+              <p id="sum-profit-breakdown" class="text-[10px] text-emerald-100/90 border-t border-white/15 pt-2">Laba Rp 0 • Biaya Admin −Rp 0 • Diambil/Dialihkan −Rp 0</p>
+            </div>
 
-        <!-- Ringkasan Piutang & Hutang/Tabungan (ADMIN ONLY for Tabungan/Hutang) -->
-        <div id="summary-cards-grid" class="grid grid-cols-2 gap-3">
-          <button onclick="switchTab('piutang')" class="text-left bg-rose-50 border border-rose-200 rounded-2xl p-4 hover:border-rose-400 transition">
-            <p class="text-[11px] font-semibold text-rose-700">Utang Pelanggan</p>
-            <p id="sum-piutang" class="text-lg font-bold text-rose-800 mt-1">Rp 0</p>
-            <p id="cnt-piutang" class="text-[11px] text-rose-600 mt-0.5">0 orang aktif</p>
-          </button>
-          <button onclick="switchTab('saya')" class="admin-only text-left bg-emerald-50 border border-emerald-200 rounded-2xl p-4 hover:border-emerald-400 transition">
-            <p class="text-[11px] font-semibold text-emerald-800">Utang Saya / Tabungan</p>
-            <p id="sum-saya" class="text-lg font-bold text-emerald-900 mt-1">Rp 0</p>
-            <p id="cnt-saya" class="text-[11px] text-emerald-700 mt-0.5">0 pos aktif</p>
-          </button>
-        </div>
+            <!-- Ringkasan Piutang & Hutang/Tabungan (ADMIN ONLY for Tabungan/Hutang) -->
+            <div id="summary-cards-grid" class="grid grid-cols-2 gap-3">
+              <button onclick="switchTab('piutang')" class="text-left bg-rose-50 border border-rose-200 rounded-2xl p-4 hover:border-rose-400 transition">
+                <p class="text-[11px] font-semibold text-rose-700">Utang Pelanggan</p>
+                <p id="sum-piutang" class="text-lg md:text-xl font-bold text-rose-800 mt-1">Rp 0</p>
+                <p id="cnt-piutang" class="text-[11px] text-rose-600 mt-0.5">0 orang aktif</p>
+              </button>
+              <button onclick="switchTab('saya')" class="admin-only text-left bg-emerald-50 border border-emerald-200 rounded-2xl p-4 hover:border-emerald-400 transition">
+                <p class="text-[11px] font-semibold text-emerald-800">Utang Saya / Tabungan</p>
+                <p id="sum-saya" class="text-lg md:text-xl font-bold text-emerald-900 mt-1">Rp 0</p>
+                <p id="cnt-saya" class="text-[11px] text-emerald-700 mt-0.5">0 pos aktif</p>
+              </button>
+            </div>
 
-        <!-- Posisi Bersih (ADMIN ONLY) -->
-        <div class="admin-only bg-white rounded-2xl p-4 border border-slate-200 space-y-1.5">
-          <div class="flex items-center justify-between text-xs">
-            <span class="text-slate-500">Selisih Piutang − Utang Saya</span>
-            <span id="sum-diff" class="font-bold text-slate-800">Rp 0</span>
-          </div>
-          <div class="flex items-center justify-between text-sm pt-1.5 border-t border-slate-100">
-            <span class="font-semibold text-slate-700">Nilai Bersih (Modal + Piutang − Utang Saya)</span>
-            <span id="sum-net" class="font-bold text-teal-800">Rp 0</span>
-          </div>
-        </div>
+            <!-- Posisi Bersih (ADMIN ONLY) -->
+            <div class="admin-only bg-white rounded-2xl p-4 border border-slate-200 space-y-1.5">
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-slate-500">Selisih Piutang − Utang Saya</span>
+                <span id="sum-diff" class="font-bold text-slate-800">Rp 0</span>
+              </div>
+              <div class="flex items-center justify-between text-sm pt-1.5 border-t border-slate-100 gap-2">
+                <span class="font-semibold text-slate-700">Nilai Bersih (Uang Fisik + Piutang − Utang Saya)</span>
+                <span id="sum-net" class="font-bold text-teal-800 shrink-0">Rp 0</span>
+              </div>
+            </div>
 
-        <!-- Riwayat Terbaru -->
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 id="home-recent-title" class="font-bold text-sm text-slate-800">Riwayat Terbaru</h3>
-            <button onclick="switchTab('riwayat')" class="text-xs text-teal-700 font-semibold">Lihat Semua →</button>
+            <!-- Backup, PIN & Akun (ADMIN ONLY) -->
+            <div class="admin-only bg-white rounded-2xl p-4 border border-slate-200 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-bold text-sm text-slate-800">Keamanan Admin, Backup &amp; Cloud</h3>
+                <span id="user-email-label" class="text-[11px] text-slate-500 truncate"></span>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="openAdminSettingsModal('pin')" class="bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-semibold px-3.5 py-2 rounded-xl">
+                  <i class="fa-solid fa-key mr-1"></i> Edit PIN Admin
+                </button>
+                <button onclick="openAdminSettingsModal('perms')" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl">
+                  <i class="fa-solid fa-sliders mr-1"></i> Izin Kasir
+                </button>
+                <button onclick="lockToKasirMode()" class="bg-slate-700 hover:bg-slate-800 text-white text-xs font-semibold px-3 py-2 rounded-xl">
+                  <i class="fa-solid fa-lock mr-1"></i> Kunci ke Kasir
+                </button>
+                <button onclick="exportData()" class="bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold px-3.5 py-2 rounded-xl">
+                  <i class="fa-solid fa-download mr-1"></i> Backup JSON
+                </button>
+                <label class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl cursor-pointer">
+                  <i class="fa-solid fa-upload mr-1"></i> Pulihkan JSON
+                  <input id="import-file" type="file" accept=".json,application/json" class="hidden" />
+                </label>
+                <button onclick="resetToSnapshot()" class="bg-rose-50 text-rose-700 border border-rose-200 text-xs font-semibold px-3 py-2 rounded-xl">
+                  Reset Awal PDF
+                </button>
+              </div>
+              <p class="text-[11px] text-slate-500">Data tersimpan di Firebase Cloud (koleksi <code>ani_rdf_clean_meta</code> &amp; <code>ani_rdf_clean_history</code>). Hash PIN Admin &amp; izin kasir ikut tersinkron ke semua perangkat (tanpa terhapus saat backup/reset).</p>
+            </div>
           </div>
-          <div id="home-recent" class="divide-y divide-slate-100 text-sm"></div>
-        </div>
 
-        <!-- Catatan Khusus Kasir -->
-        <div class="kasir-only hidden bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-[11px] text-slate-600 flex items-start gap-2">
-          <i class="fa-solid fa-circle-info text-slate-400 mt-0.5"></i>
-          <p>Untuk <strong>membatalkan transaksi salah input</strong>, <strong>mengatur saldo modal</strong>, <strong>melihat untung/tabungan</strong>, atau <strong>keluar akun</strong>, silakan minta Admin memasukkan PIN melalui tombol <strong>Admin</strong> di kanan atas.</p>
-        </div>
+          <!-- Kolom Kanan: Riwayat Terbaru -->
+          <div class="lg:col-span-5 space-y-4">
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 id="home-recent-title" class="font-bold text-sm text-slate-800">Riwayat Terbaru</h3>
+                <button onclick="switchTab('riwayat')" class="text-xs text-teal-700 font-semibold hover:underline">Lihat Semua →</button>
+              </div>
+              <div id="home-recent" class="divide-y divide-slate-100 text-sm"></div>
+            </div>
 
-        <!-- Backup, PIN & Akun (ADMIN ONLY) -->
-        <div class="admin-only bg-white rounded-2xl p-4 border border-slate-200 space-y-2.5">
-          <div class="flex items-center justify-between gap-2">
-            <h3 class="font-bold text-sm text-slate-800">Keamanan Admin, Backup &amp; Cloud</h3>
-            <span id="user-email-label" class="text-[11px] text-slate-500 truncate"></span>
+            <!-- Catatan Khusus Kasir -->
+            <div class="kasir-only hidden bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-[11px] text-slate-600 flex items-start gap-2">
+              <i class="fa-solid fa-circle-info text-slate-400 mt-0.5"></i>
+              <p>Untuk <strong>membatalkan transaksi salah input</strong>, <strong>mengatur saldo modal</strong>, <strong>melihat untung/tabungan</strong>, atau <strong>keluar akun</strong>, silakan minta Admin memasukkan PIN melalui tombol <strong>Admin</strong> di kanan atas.</p>
+            </div>
           </div>
-          <div class="flex flex-wrap gap-2">
-            <button onclick="openAdminSettingsModal('pin')" class="bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-semibold px-4 py-2 rounded-xl">
-              <i class="fa-solid fa-key mr-1"></i> Edit PIN Admin
-            </button>
-            <button onclick="openAdminSettingsModal('perms')" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold px-4 py-2 rounded-xl">
-              <i class="fa-solid fa-sliders mr-1"></i> Izin Kasir
-            </button>
-            <button onclick="lockToKasirMode()" class="bg-slate-700 hover:bg-slate-800 text-white text-xs font-semibold px-3 py-2 rounded-xl">
-              <i class="fa-solid fa-lock mr-1"></i> Kunci ke Kasir
-            </button>
-            <button onclick="exportData()" class="bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold px-4 py-2 rounded-xl">
-              <i class="fa-solid fa-download mr-1"></i> Backup JSON
-            </button>
-            <label class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold px-4 py-2 rounded-xl cursor-pointer">
-              <i class="fa-solid fa-upload mr-1"></i> Pulihkan JSON
-              <input id="import-file" type="file" accept=".json,application/json" class="hidden" />
-            </label>
-            <button onclick="resetToSnapshot()" class="bg-rose-50 text-rose-700 border border-rose-200 text-xs font-semibold px-3 py-2 rounded-xl">
-              Reset Awal PDF
-            </button>
-          </div>
-          <p class="text-[11px] text-slate-500">Data tersimpan di Firebase Cloud (koleksi <code>ani_rdf_clean_meta</code> &amp; <code>ani_rdf_clean_history</code>). Hash PIN Admin &amp; izin kasir ikut tersinkron ke semua perangkat (tanpa terhapus saat backup/reset).</p>
         </div>
       </section>
 
       <!-- TAB 2: UTANG PELANGGAN (PIUTANG) -->
       <section id="tab-piutang" class="tab-panel hidden space-y-3">
-        <div class="flex items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="font-bold text-base text-slate-800">Utang Pelanggan (Piutang)</h2>
-            <p class="text-xs text-rose-700 font-semibold">Total: <span id="head-piutang">Rp 0</span></p>
+            <h2 class="font-bold text-base md:text-lg text-slate-800">Utang Pelanggan (Piutang)</h2>
+            <p class="text-xs text-rose-700 font-semibold">Total Aktif: <span id="head-piutang">Rp 0</span></p>
           </div>
-          <label class="text-xs text-slate-600 flex items-center gap-1.5">
-            <input id="show-zero-piutang" type="checkbox" class="rounded" /> Tampilkan lunas
-          </label>
+          <button id="btn-tab-add-piutang" onclick="openNewContactModal('piutang')" class="bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm">
+            <i class="fa-solid fa-user-plus mr-1"></i> Pelanggan / Cari Lama
+          </button>
         </div>
-        <input id="search-piutang" type="search" placeholder="Cari nama atau nomor HP..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm" />
-        <div id="list-piutang" class="space-y-2.5"></div>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="search-piutang" type="search" placeholder="Cari nama atau nomor HP..." class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm" />
+          <div class="flex bg-slate-200/80 p-1 rounded-xl text-xs font-bold shrink-0">
+            <button type="button" data-fgrp="piutang" data-fval="aktif" onclick="setListFilter('piutang','aktif')" class="flt-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg bg-white text-teal-800 shadow-sm">Aktif (<span id="fcnt-p-aktif">0</span>)</button>
+            <button type="button" data-fgrp="piutang" data-fval="lunas" onclick="setListFilter('piutang','lunas')" class="flt-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-slate-600">Lunas (<span id="fcnt-p-lunas">0</span>)</button>
+            <button type="button" data-fgrp="piutang" data-fval="semua" onclick="setListFilter('piutang','semua')" class="flt-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-slate-600">Semua (<span id="fcnt-p-semua">0</span>)</button>
+          </div>
+        </div>
+        <div id="piutang-lunas-hint" class="hidden"></div>
+        <div id="list-piutang" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
       </section>
 
       <!-- TAB 3: UTANG SAYA / TABUNGAN (ADMIN ONLY) -->
       <section id="tab-saya" class="tab-panel hidden space-y-3">
-        <div class="flex items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="font-bold text-base text-slate-800">Utang Saya &amp; Tabungan</h2>
-            <p class="text-xs text-emerald-700 font-semibold">Total: <span id="head-saya">Rp 0</span></p>
+            <h2 class="font-bold text-base md:text-lg text-slate-800">Utang Saya &amp; Tabungan</h2>
+            <p class="text-xs text-emerald-700 font-semibold">Total Aktif: <span id="head-saya">Rp 0</span></p>
           </div>
-          <label class="text-xs text-slate-600 flex items-center gap-1.5">
-            <input id="show-zero-saya" type="checkbox" class="rounded" /> Tampilkan Rp 0
-          </label>
+          <button onclick="openNewContactModal('saya')" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm">
+            <i class="fa-solid fa-plus mr-1"></i> Pos Baru / Cari Lama
+          </button>
         </div>
-        <input id="search-saya" type="search" placeholder="Cari nama (mis. eneng, bri, jenius)..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm" />
-        <div id="list-saya" class="space-y-2.5"></div>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="search-saya" type="search" placeholder="Cari nama (mis. eneng, bri, jenius)..." class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm" />
+          <div class="flex bg-slate-200/80 p-1 rounded-xl text-xs font-bold shrink-0">
+            <button type="button" data-fgrp="saya" data-fval="aktif" onclick="setListFilter('saya','aktif')" class="flt-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg bg-white text-teal-800 shadow-sm">Aktif (<span id="fcnt-s-aktif">0</span>)</button>
+            <button type="button" data-fgrp="saya" data-fval="lunas" onclick="setListFilter('saya','lunas')" class="flt-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-slate-600">Lunas (<span id="fcnt-s-lunas">0</span>)</button>
+            <button type="button" data-fgrp="saya" data-fval="semua" onclick="setListFilter('saya','semua')" class="flt-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-slate-600">Semua (<span id="fcnt-s-semua">0</span>)</button>
+          </div>
+        </div>
+        <div id="saya-lunas-hint" class="hidden"></div>
+        <div id="list-saya" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
       </section>
 
       <!-- TAB 4: RIWAYAT TRANSAKSI -->
@@ -417,12 +468,12 @@
 
     </main>
 
-    <!-- Bottom Navigation -->
-    <nav id="bottom-nav" class="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 flex justify-around pt-2 z-40 text-[11px] font-medium text-slate-500 shadow-[0_-2px_10px_rgba(0,0,0,0.06)]">
-      <button data-tab="home" class="nav-btn flex flex-col items-center gap-0.5 text-teal-700"><i class="fa-solid fa-house text-base"></i>Ringkasan</button>
-      <button data-tab="piutang" class="nav-btn flex flex-col items-center gap-0.5"><i class="fa-solid fa-hand-holding-dollar text-base"></i>Piutang</button>
-      <button data-tab="saya" id="nav-btn-saya" class="nav-btn admin-only flex flex-col items-center gap-0.5"><i class="fa-solid fa-piggy-bank text-base"></i>Tabungan/Hutang</button>
-      <button data-tab="riwayat" class="nav-btn flex flex-col items-center gap-0.5"><i class="fa-solid fa-clock-rotate-left text-base"></i>Riwayat</button>
+    <!-- Navigasi (Bawah di HP • Samping Kiri di Tablet/Desktop) -->
+    <nav id="bottom-nav" class="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 flex justify-around pt-2 z-40 text-[11px] font-medium text-slate-500 shadow-[0_-2px_10px_rgba(0,0,0,0.06)] lg:top-0 lg:bottom-0 lg:right-auto lg:w-56 lg:flex-col lg:justify-start lg:items-stretch lg:gap-1.5 lg:px-3 lg:pt-24 lg:border-t-0 lg:border-r lg:shadow-none lg:z-20 lg:text-sm">
+      <button data-tab="home" class="nav-btn flex flex-col lg:flex-row lg:justify-start items-center gap-0.5 lg:gap-3 lg:px-3.5 lg:py-2.5 lg:rounded-xl text-teal-700 lg:bg-teal-50 lg:font-bold"><i class="fa-solid fa-house text-base lg:w-5 lg:text-center"></i><span>Ringkasan</span></button>
+      <button data-tab="piutang" class="nav-btn flex flex-col lg:flex-row lg:justify-start items-center gap-0.5 lg:gap-3 lg:px-3.5 lg:py-2.5 lg:rounded-xl"><i class="fa-solid fa-hand-holding-dollar text-base lg:w-5 lg:text-center"></i><span>Piutang</span></button>
+      <button data-tab="saya" id="nav-btn-saya" class="nav-btn admin-only flex flex-col lg:flex-row lg:justify-start items-center gap-0.5 lg:gap-3 lg:px-3.5 lg:py-2.5 lg:rounded-xl"><i class="fa-solid fa-piggy-bank text-base lg:w-5 lg:text-center"></i><span>Tabungan / Hutang</span></button>
+      <button data-tab="riwayat" class="nav-btn flex flex-col lg:flex-row lg:justify-start items-center gap-0.5 lg:gap-3 lg:px-3.5 lg:py-2.5 lg:rounded-xl"><i class="fa-solid fa-clock-rotate-left text-base lg:w-5 lg:text-center"></i><span>Riwayat</span></button>
     </nav>
   </div>
 
@@ -604,56 +655,190 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL RINCIAN PER ORANG + CETAK STRUK PDF / WA ==================== -->
-  <div id="detail-modal" class="fixed inset-0 z-50 bg-slate-900/60 hidden items-end sm:items-center justify-center sm:p-4 no-print">
-    <div class="bg-white w-full sm:max-w-md max-h-[88vh] flex flex-col rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-200 flex items-start justify-between gap-2 bg-slate-50">
-        <div class="min-w-0">
-          <h3 id="det-name" class="font-bold text-base text-slate-900 truncate">Nama Kontak</h3>
-          <p id="det-sub" class="text-xs text-slate-500 mt-0.5">Rincian Transaksi</p>
-        </div>
-        <button onclick="closeModal('detail-modal')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
-      </div>
-      <div class="p-4 bg-white border-b border-slate-100 flex items-center justify-between">
-        <div>
-          <p class="text-[11px] text-slate-500 font-medium">Total Saldo Saat Ini</p>
-          <p id="det-balance" class="text-xl font-bold text-rose-700">Rp 0</p>
-        </div>
-        <div class="flex gap-1.5">
-          <button onclick="printPersonReceipt()" class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold px-3 py-2 rounded-xl">
-            <i class="fa-solid fa-print mr-1"></i> PDF / Struk
+  <!-- ==================== MODAL RINCIAN BUKU HUTANG 2 KOLOM (ALA BUKUKAS/CREDIBOOK) ==================== -->
+  <div id="detail-modal" class="fixed inset-0 z-50 bg-slate-900/65 hidden items-end sm:items-center justify-center sm:p-4 no-print">
+    <div class="bg-slate-50 w-full sm:max-w-lg md:max-w-xl h-[92vh] sm:h-auto sm:max-h-[90vh] flex flex-col rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden">
+      <!-- Top Bar Kontak -->
+      <div class="px-4 py-3 bg-white border-b border-slate-200 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <button type="button" onclick="closeModal('detail-modal')" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-600 shrink-0">
+            <i class="fa-solid fa-arrow-left"></i>
           </button>
-          <button onclick="sendPersonWA()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-2 rounded-xl">
-            <i class="fa-brands fa-whatsapp mr-1"></i> WA
-          </button>
+          <div id="det-avatar" class="w-10 h-10 rounded-full bg-emerald-600 text-white font-bold text-base flex items-center justify-center shrink-0">A</div>
+          <div class="min-w-0">
+            <h3 id="det-name" class="font-bold text-base text-slate-900 truncate">Nama Kontak</h3>
+            <p id="det-sub" class="text-[11px] text-slate-500 truncate">Tanpa nomor HP</p>
+          </div>
         </div>
+        <button type="button" onclick="openEditContactModal()" title="Edit Nama / No. HP" class="admin-only w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-pen text-xs"></i>
+        </button>
       </div>
-      <div id="det-history" class="p-4 overflow-y-auto flex-1 divide-y divide-slate-100 text-sm"></div>
+
+      <!-- Status LUNAS / Sisa Tagihan -->
+      <div id="det-status-bar" class="px-4 py-3 bg-white border-b border-slate-200 text-center space-y-1 shrink-0">
+        <div id="det-status-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">
+          <i class="fa-solid fa-circle-check"></i> LUNAS
+        </div>
+        <p id="det-balance" class="text-xl font-bold text-slate-900">Rp 0</p>
+        <p id="det-status-hint" class="text-[11px] text-slate-500"></p>
+      </div>
+
+      <!-- Strip Laporan & Ingatkan WA -->
+      <div class="bg-white border-b border-slate-200 grid grid-cols-2 divide-x divide-slate-200 text-xs font-bold shrink-0">
+        <button type="button" onclick="printPersonReceipt()" class="py-2.5 flex items-center justify-center gap-2 text-slate-700 hover:bg-slate-50">
+          <i class="fa-solid fa-file-lines text-slate-500"></i> Laporan
+        </button>
+        <button type="button" onclick="sendPersonWA()" class="py-2.5 flex items-center justify-center gap-2 text-emerald-700 hover:bg-emerald-50">
+          <i class="fa-brands fa-whatsapp text-emerald-600 text-sm"></i> <span id="det-wa-label">Ingatkan</span>
+        </button>
+      </div>
+
+      <!-- Header 2 Kolom -->
+      <div class="px-4 py-2 bg-slate-100 border-b border-slate-200 grid grid-cols-12 gap-2 text-[11px] font-semibold text-slate-500 shrink-0">
+        <div class="col-span-5">Tanggal &amp; Keterangan</div>
+        <div class="col-span-3 text-right" title="Uang masuk ke kita">Menerima</div>
+        <div class="col-span-4 text-right" title="Uang keluar dari kita">Memberi</div>
+      </div>
+
+      <!-- List Riwayat Kronologis -->
+      <div id="det-history" class="p-3 overflow-y-auto flex-1 space-y-2 text-sm"></div>
+
+      <!-- Tombol Bawah TERIMA & BERIKAN -->
+      <div id="det-actions" class="p-3 bg-white border-t border-slate-200 grid grid-cols-2 gap-2.5 shrink-0">
+        <button type="button" id="det-btn-terima" onclick="triggerDetailAction('terima')"
+          class="bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 disabled:text-slate-400 text-white py-2.5 px-3 rounded-xl shadow-sm transition flex flex-col items-center leading-tight">
+          <span class="font-bold text-sm"><i class="fa-solid fa-check mr-1"></i>TERIMA</span>
+          <span id="det-terima-sub" class="text-[10px] opacity-90 mt-0.5">Bayar Utang</span>
+        </button>
+        <button type="button" id="det-btn-berikan" onclick="triggerDetailAction('berikan')"
+          class="bg-rose-500 hover:bg-rose-600 disabled:bg-slate-200 disabled:text-slate-400 text-white py-2.5 px-3 rounded-xl shadow-sm transition flex flex-col items-center leading-tight">
+          <span class="font-bold text-sm"><i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>BERIKAN</span>
+          <span id="det-berikan-sub" class="text-[10px] opacity-90 mt-0.5">+ Hutang Baru</span>
+        </button>
+      </div>
     </div>
   </div>
 
-  <!-- ==================== MODAL AMBIL KEUNTUNGAN (ADMIN ONLY) ==================== -->
-  <div id="untung-modal" class="fixed inset-0 z-50 bg-slate-900/60 hidden items-end sm:items-center justify-center sm:p-4 no-print">
+  <!-- ==================== MODAL EDIT KONTAK (ADMIN ONLY) ==================== -->
+  <div id="edit-contact-modal" class="fixed inset-0 z-[60] bg-slate-900/70 hidden items-end sm:items-center justify-center sm:p-4 no-print">
     <div class="bg-white w-full sm:max-w-sm rounded-t-2xl sm:rounded-2xl shadow-2xl p-5 space-y-3">
       <div class="flex items-center justify-between">
-        <h3 class="font-bold text-base text-slate-800"><i class="fa-solid fa-coins text-emerald-600 mr-1.5"></i>Ambil Keuntungan</h3>
+        <h3 class="font-bold text-base text-slate-800"><i class="fa-solid fa-user-pen text-teal-700 mr-1.5"></i>Edit Data Kontak</h3>
+        <button onclick="closeModal('edit-contact-modal')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form id="edit-contact-form" class="space-y-3 text-sm">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Nama</label>
+          <input id="ec-name" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">No. HP / WhatsApp</label>
+          <input id="ec-phone" type="tel" placeholder="0812..." class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="closeModal('edit-contact-modal')" class="flex-1 bg-slate-100 text-slate-700 font-semibold py-2.5 rounded-xl">Batal</button>
+          <button type="submit" class="flex-1 bg-teal-700 hover:bg-teal-800 text-white font-semibold py-2.5 rounded-xl">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL AMBIL / ALOKASIKAN KEUNTUNGAN (ADMIN ONLY) ==================== -->
+  <div id="untung-modal" class="fixed inset-0 z-50 bg-slate-900/60 hidden items-end sm:items-center justify-center sm:p-4 no-print">
+    <div class="bg-white w-full sm:max-w-md max-h-[92vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl shadow-2xl p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base text-slate-800"><i class="fa-solid fa-coins text-emerald-600 mr-1.5"></i>Ambil / Alokasikan Untung</h3>
         <button onclick="closeModal('untung-modal')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
-      <p id="untung-info" class="text-xs bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 text-emerald-900"></p>
+      <div id="untung-info" class="text-xs bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-emerald-900 space-y-1"></div>
       <form id="untung-form" class="space-y-3 text-sm">
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal</label>
-          <input id="un-date" type="date" required class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-        </div>
-        <div>
-          <div class="flex items-center justify-between mb-1">
-            <label class="text-xs font-semibold text-slate-600">Nominal Diambil (Rp)</label>
-            <button type="button" onclick="fillAllProfit()" class="text-[11px] font-bold text-teal-700 hover:underline">Ambil Semua</button>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">Mau Diarahkan Ke Mana?</label>
+          <div class="space-y-1.5 text-xs">
+            <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 cursor-pointer has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50/60">
+              <input type="radio" name="un-dest" value="tarik" checked onchange="syncUntungUI()" class="mt-0.5 text-emerald-700" />
+              <span>
+                <strong class="text-slate-800 block">Tarik Keluar / Pakai Bebas</strong>
+                <span class="text-[11px] text-slate-500">Uang lebih diambil keluar dari 4 dompet (pribadi, jajan, tabungan luar).</span>
+              </span>
+            </label>
+            <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 cursor-pointer has-[:checked]:border-teal-600 has-[:checked]:bg-teal-50/60">
+              <input type="radio" name="un-dest" value="ke_modal" onchange="syncUntungUI()" class="mt-0.5 text-teal-700" />
+              <span>
+                <strong class="text-slate-800 block">Masukkan ke Modal Usaha</strong>
+                <span class="text-[11px] text-slate-500">Uang tetap di dalam 4 dompet (tidak memotong saldo fisik, cuma resmi jadi modal).</span>
+              </span>
+            </label>
+            <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 cursor-pointer has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50/60">
+              <input type="radio" name="un-dest" value="lain" onchange="syncUntungUI()" class="mt-0.5 text-indigo-700" />
+              <span>
+                <strong class="text-slate-800 block">Alokasi Lain / Tujuan Khusus</strong>
+                <span class="text-[11px] text-slate-500">Bebas tulis tujuan (dana darurat, sedekah, bayar keperluan, dll).</span>
+              </span>
+            </label>
           </div>
-          <input id="un-amount" type="number" min="1" required placeholder="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold text-base" />
         </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Uang Diambil Dari Dompet</label>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal</label>
+            <input id="un-date" type="date" required class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-xs font-semibold text-slate-600">Nominal (Rp)</label>
+              <div class="flex gap-2">
+                <button type="button" onclick="fillProfitCash()" class="text-[10px] font-bold text-emerald-700 hover:underline">Est. Fisik</button>
+                <button type="button" onclick="fillAllProfit()" class="text-[10px] font-bold text-teal-700 hover:underline">Semua</button>
+              </div>
+            </div>
+            <input id="un-amount" type="number" min="1" required placeholder="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold text-base" />
+          </div>
+        </div>
+
+        <!-- Opsi untuk 'lain': keluar atau tetap -->
+        <div id="un-lain-toggle-wrap" class="hidden">
+          <label class="flex items-center gap-2 text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded-xl p-2.5 cursor-pointer">
+            <input id="un-lain-deduct" type="checkbox" checked onchange="syncUntungUI()" class="rounded text-indigo-700" />
+            <span>Potong saldo fisik dari dompet (uang diambil keluar)</span>
+          </label>
+        </div>
+
+        <!-- Opsi untuk 'ke_modal': pindah dompet -->
+        <div id="un-modal-move-wrap" class="hidden space-y-2">
+          <label class="flex items-center gap-2 text-xs text-slate-700 bg-teal-50 border border-teal-200 rounded-xl p-2.5 cursor-pointer">
+            <input id="un-modal-move" type="checkbox" onchange="syncUntungUI()" class="rounded text-teal-700" />
+            <span>Sekalian pindah dompet? (mis. Tunai → Agen Pulsa)</span>
+          </label>
+          <div id="un-move-fields" class="hidden grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Dari Dompet</label>
+              <select id="un-from-wallet" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs">
+                <option value="Tunai">Tunai / Cash</option>
+                <option value="DANA">DANA</option>
+                <option value="BCA">BCA / myBCA</option>
+                <option value="Agen Pulsa">Agen Pulsa</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Ke Dompet</label>
+              <select id="un-to-wallet" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs">
+                <option value="Agen Pulsa">Agen Pulsa</option>
+                <option value="BCA">BCA / myBCA</option>
+                <option value="DANA">DANA</option>
+                <option value="Tunai">Tunai / Cash</option>
+              </select>
+            </div>
+          </div>
+          <p id="un-modal-stay-note" class="text-[11px] bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-slate-600">
+            <i class="fa-solid fa-circle-info text-teal-700 mr-1"></i>Total uang fisik di 4 dompet <strong>tidak berubah</strong> — angka Total Untung saja yang berkurang karena sudah dialihkan ke modal usaha.
+          </p>
+        </div>
+
+        <!-- Pilih dompet sumber (ketika memotong fisik) -->
+        <div id="un-wallet-wrap">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Ambil Uang Fisik Dari Dompet</label>
           <select id="un-wallet" class="w-full px-3 py-2 rounded-xl border border-slate-300">
             <option value="Tunai">Tunai / Cash</option>
             <option value="DANA">DANA</option>
@@ -661,20 +846,66 @@
             <option value="Agen Pulsa">Agen Pulsa</option>
           </select>
         </div>
+
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Catatan (Opsional)</label>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Tujuan / Catatan</label>
           <input id="un-note" type="text" placeholder="Contoh: Prive / tarik untung bulanan" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
         </div>
         <div class="flex gap-2 pt-1">
           <button type="button" onclick="closeModal('untung-modal')" class="flex-1 bg-slate-100 text-slate-700 font-semibold py-2.5 rounded-xl">Batal</button>
-          <button type="submit" class="flex-1 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2.5 rounded-xl">Simpan Ambil</button>
+          <button type="submit" id="un-submit-btn" class="flex-1 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2.5 rounded-xl">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL BIAYA ADMIN BANK / BULANAN (ADMIN ONLY) ==================== -->
+  <div id="biaya-admin-modal" class="fixed inset-0 z-50 bg-slate-900/60 hidden items-end sm:items-center justify-center sm:p-4 no-print">
+    <div class="bg-white w-full sm:max-w-sm rounded-t-2xl sm:rounded-2xl shadow-2xl p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base text-slate-800"><i class="fa-solid fa-building-columns text-amber-600 mr-1.5"></i>Biaya Admin Bank</h3>
+        <button onclick="closeModal('biaya-admin-modal')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <p class="text-xs bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-amber-900">
+        Memotong saldo rekening terpilih agar cocok dengan mutasi asli, sekaligus <strong>diambil dari Total Untung</strong> (tidak mengganggu modal).
+      </p>
+      <div class="flex flex-wrap gap-1.5 text-[11px] font-semibold">
+        <button type="button" onclick="pickBiayaPreset('Admin Bulanan BCA','BCA')" class="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200">Admin Bulanan BCA</button>
+        <button type="button" onclick="pickBiayaPreset('Biaya Transfer Bank','BCA')" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">Biaya Transfer</button>
+        <button type="button" onclick="pickBiayaPreset('Admin DANA / e-Wallet','DANA')" class="px-2.5 py-1 rounded-full bg-sky-50 text-sky-800 border border-sky-200">Admin DANA</button>
+      </div>
+      <form id="biaya-admin-form" class="space-y-3 text-sm">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Potongan</label>
+          <input id="ba-date" type="date" required class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Nominal Biaya Admin (Rp)</label>
+          <input id="ba-amount" type="number" min="1" required placeholder="Contoh: 15000" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold text-base" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Potong Dari Dompet / Rekening</label>
+          <select id="ba-wallet" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+            <option value="BCA">BCA / myBCA</option>
+            <option value="DANA">DANA</option>
+            <option value="Tunai">Tunai / Cash</option>
+            <option value="Agen Pulsa">Agen Pulsa</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Keterangan</label>
+          <input id="ba-note" type="text" placeholder="Admin Bulanan BCA" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="closeModal('biaya-admin-modal')" class="flex-1 bg-slate-100 text-slate-700 font-semibold py-2.5 rounded-xl">Batal</button>
+          <button type="submit" class="flex-1 bg-amber-600 hover:bg-amber-700 text-white font-semibold py-2.5 rounded-xl">Simpan Admin</button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- ==================== MODAL AKSI (BAYAR / AMBIL / TAMBAH / SETOR) ==================== -->
-  <div id="action-modal" class="fixed inset-0 z-50 bg-slate-900/60 hidden items-end sm:items-center justify-center sm:p-4 no-print">
+  <div id="action-modal" class="fixed inset-0 z-[60] bg-slate-900/60 hidden items-end sm:items-center justify-center sm:p-4 no-print">
     <div class="bg-white w-full sm:max-w-sm rounded-t-2xl sm:rounded-2xl shadow-2xl p-5 space-y-3">
       <div class="flex items-center justify-between">
         <h3 id="act-title" class="font-bold text-base text-slate-800">Catat Transaksi</h3>
@@ -799,8 +1030,9 @@
           <input id="mut-amount" type="number" min="1" required placeholder="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold text-base" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Biaya Admin (Rp, opsional)</label>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Biaya Admin Transfer (Rp, opsional)</label>
           <input id="mut-fee" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+          <p class="text-[10px] text-slate-400 mt-0.5 admin-only">Untuk admin bulanan BCA (potong untung), gunakan tombol <strong>Biaya Admin</strong> di Beranda.</p>
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Catatan (Opsional)</label>
@@ -861,9 +1093,11 @@
             <option value="saya">Utang Saya / Tabungan (Saya yang simpan / hutang)</option>
           </select>
         </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Nama</label>
-          <input id="new-name" type="text" required placeholder="Contoh: Budi / Tabungan Ani" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+        <div class="relative">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Nama <span class="text-[10px] font-normal text-slate-400">(otomatis cocokkan nama lama tanpa peduli huruf besar/kecil)</span></label>
+          <input id="new-name" type="text" required autocomplete="off" placeholder="Ketik nama lama atau baru..." class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+          <div id="new-name-suggest" class="autocomplete-list hidden mt-1 max-h-44 overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-lg divide-y divide-slate-100 text-xs z-10"></div>
+          <div id="new-match-banner" class="hidden mt-2 bg-teal-50 border border-teal-200 rounded-xl p-2.5 text-xs text-teal-900 space-y-1.5"></div>
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">No. HP / WA (Opsional)</label>
@@ -1040,6 +1274,7 @@
     let currentRole = null; // null | "kasir" | "admin"
     let currentKasirName = sessionStorage.getItem(SESSION_KASIR_NAME_KEY) || "Kasir";
     let activeDetailAccId = null;
+    let listFilters = { piutang: "aktif", saya: "aktif" }; // "aktif" | "lunas" | "semua"
     let unsubMeta = null;
     let unsubHist = null;
     let pinFailCount = 0;
@@ -1056,7 +1291,32 @@
     });
 
     const fmtRp = n => "Rp " + Number(n || 0).toLocaleString("id-ID");
+    const fmtSignedRp = n => (Number(n || 0) < 0 ? "−" : "") + fmtRp(Math.abs(Number(n || 0)));
     const esc = s => String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    const normName = s => String(s || "").trim().replace(/\s+/g, " ").toLowerCase();
+    const findAccountByName = (kind, rawName, excludeId = null) => {
+      const target = normName(rawName);
+      if (!target) return null;
+      return state.accounts.find(a => a.kind === kind && a.id !== excludeId && normName(a.name) === target) || null;
+    };
+    const MONTHS_ID = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+    function formatDateTimeID(dateStr, createdAtMs) {
+      let out = String(dateStr || "");
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(out);
+      if (m) {
+        out = `${parseInt(m[3], 10)} ${MONTHS_ID[parseInt(m[2], 10) - 1] || m[2]} ${m[1]}`;
+      }
+      if (createdAtMs) {
+        const dt = new Date(Number(createdAtMs));
+        if (!isNaN(dt.getTime())) {
+          const dtStr = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+          if (dtStr === dateStr) {
+            out += ` ${String(dt.getHours()).padStart(2, "0")}:${String(dt.getMinutes()).padStart(2, "0")}`;
+          }
+        }
+      }
+      return out;
+    }
     const todayStr = () => {
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -1092,14 +1352,50 @@
       btn.innerHTML = isPass ? '<i class="fa-solid fa-eye-slash"></i>' : '<i class="fa-solid fa-eye"></i>';
     }
 
-    function getTotalAvailableProfit() {
-      let total = 0;
+    function getProfitBreakdown() {
+      let grossProfit = 0;
+      let adminFees = 0;
+      let profitTaken = 0;
       for (const h of state.history) {
-        if (h.type === "ambil_untung") total -= Number(h.amount || 0);
-        else total += Number(h.profit || 0);
+        if (h.type === "ambil_untung") profitTaken += Number(h.amount || 0);
+        else if (h.type === "biaya_admin") adminFees += Number(h.amount || 0);
+        else grossProfit += Number(h.profit || 0);
       }
-      return total;
+      const available = grossProfit - adminFees - profitTaken;
+
+      // Estimasi porsi untung penjualan yang masih nyangkut di saldo Utang Pelanggan aktif
+      let pendingInPiutang = 0;
+      const byAcc = new Map();
+      for (const h of state.history) {
+        if (h.type === "piutang_tambah" && h.accountId && Number(h.profit || 0) > 0 && Number(h.amount || 0) > 0) {
+          if (!byAcc.has(h.accountId)) byAcc.set(h.accountId, []);
+          byAcc.get(h.accountId).push(h);
+        }
+      }
+      for (const acc of state.accounts) {
+        if (acc.kind !== "piutang" || Number(acc.balance || 0) <= 0) continue;
+        const rows = byAcc.get(acc.id);
+        if (!rows) continue;
+        rows.sort((a, b) => (Number(b.createdAtMs || 0) - Number(a.createdAtMs || 0)));
+        let remain = Number(acc.balance || 0);
+        for (const r of rows) {
+          if (remain <= 0) break;
+          const amt = Number(r.amount || 0);
+          const prf = Number(r.profit || 0);
+          if (remain >= amt) {
+            pendingInPiutang += prf;
+            remain -= amt;
+          } else {
+            pendingInPiutang += Math.round(prf * (remain / amt));
+            remain = 0;
+          }
+        }
+      }
+      pendingInPiutang = Math.max(0, Math.min(pendingInPiutang, Math.max(0, available)));
+      const cashEstimate = Math.max(0, available - pendingInPiutang);
+      return { grossProfit, adminFees, profitTaken, available, pendingInPiutang, cashEstimate };
     }
+    const getTotalAvailableProfit = () => getProfitBreakdown().available;
 
     function updateConnBadge() {
       const el = document.getElementById("conn-badge");
@@ -1240,8 +1536,10 @@
       if (admin) {
         badge.textContent = "ADMIN";
         badge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500 text-white shrink-0";
-        header.className = "bg-teal-900 text-white px-4 py-3 sticky top-0 z-30 shadow";
+        header.className = "bg-teal-900 text-white px-4 md:px-6 py-3 sticky top-0 z-30 shadow";
         document.getElementById("btn-header-new").classList.remove("hidden");
+        const btnTabAddAdm = document.getElementById("btn-tab-add-piutang");
+        if (btnTabAddAdm) btnTabAddAdm.classList.remove("hidden");
         document.getElementById("wallets-section").classList.remove("hidden");
         document.getElementById("btn-open-mutasi").classList.remove("hidden");
         document.getElementById("summary-cards-grid").className = "grid grid-cols-2 gap-3";
@@ -1251,11 +1549,13 @@
       } else {
         badge.textContent = currentKasirName === "Kasir" ? "KASIR" : `KASIR: ${currentKasirName.toUpperCase()}`;
         badge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500 text-white shrink-0 max-w-[130px] truncate";
-        header.className = "bg-slate-800 text-white px-4 py-3 sticky top-0 z-30 shadow";
+        header.className = "bg-slate-800 text-white px-4 md:px-6 py-3 sticky top-0 z-30 shadow";
         document.getElementById("kasir-display-name").textContent = currentKasirName;
         document.getElementById("kasir-today-label").textContent = todayStr();
         document.getElementById("btn-header-new").classList.toggle("hidden", !canKasir("allowKontakBaruPiutang"));
         document.getElementById("ks-btn-new").classList.toggle("hidden", !canKasir("allowKontakBaruPiutang"));
+        const btnTabAdd = document.getElementById("btn-tab-add-piutang");
+        if (btnTabAdd) btnTabAdd.classList.toggle("hidden", !canKasir("allowKontakBaruPiutang"));
         document.getElementById("ks-btn-mutasi").classList.toggle("hidden", !canKasir("allowMutasi"));
         document.getElementById("ks-utang-wrap").classList.toggle("hidden", !canKasir("allowTambahPiutang"));
         document.getElementById("wallets-section").classList.toggle("hidden", !canKasir("allowSeeWallets"));
@@ -1280,9 +1580,10 @@
             ["piutang_bayar", "Bayar Piutang"],
             ["piutang_tambah", "Tambah Piutang"],
             ["pulsa_tunai", "Pulsa Tunai"],
-            ["ambil_untung", "Ambil Untung"],
-            ["saya_ambil", "Ambil Tabungan / Bayar Hutang"],
-            ["saya_tambah", "Setor Tabungan / Tambah Hutang"],
+            ["ambil_untung", "Ambil / Alokasi Untung"],
+            ["biaya_admin", "Biaya Admin Bank"],
+            ["saya_ambil", "Bayar / Tarik (Utang Saya)"],
+            ["saya_tambah", "Setor / Pinjam (Utang Saya)"],
             ["mutasi", "Mutasi Saldo"],
             ["modal", "Atur Modal"]
           ]
@@ -1529,7 +1830,7 @@
       if (!snap.exists) {
         await META_REF.set({
           app: "Ani_Rdf digital",
-          version: "2.0-cloud-role",
+          version: "3.0-cloud-tablet-ledger",
           wallets: { Tunai: 0, DANA: 0, BCA: 0, "Agen Pulsa": 0 },
           accounts: JSON.parse(JSON.stringify(INITIAL_ACCOUNTS)),
           adminPinHash: DEFAULT_PIN_HASH,
@@ -1602,7 +1903,7 @@
       // Pakai merge: true agar adminPinHash, pinIsDefault, dan kasirPerms TIDAK pernah tertimpa!
       batch.set(META_REF, {
         app: "Ani_Rdf digital",
-        version: "2.0-cloud-role",
+        version: "3.0-cloud-tablet-ledger",
         wallets: nextWallets,
         accounts: nextAccounts,
         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -1626,7 +1927,12 @@
       if (tab === "saya" && !isAdmin()) return denyAdminOnly("Tab Tabungan / Utang Saya khusus Admin.");
       document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
       document.getElementById("tab-" + tab).classList.remove("hidden");
-      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("text-teal-700", b.dataset.tab === tab));
+      document.querySelectorAll(".nav-btn").forEach(b => {
+        const active = b.dataset.tab === tab;
+        b.classList.toggle("text-teal-700", active);
+        b.classList.toggle("lg:bg-teal-50", active);
+        b.classList.toggle("lg:font-bold", active);
+      });
     }
     document.querySelectorAll(".nav-btn").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
 
@@ -1642,7 +1948,7 @@
     }
     document.addEventListener("keydown", e => {
       if (e.key === "Escape") {
-        ["pin-modal","forgot-pin-modal","admin-settings-modal","detail-modal","untung-modal","action-modal","pulsa-modal","mutasi-modal","wallet-modal","new-modal"]
+        ["pin-modal","forgot-pin-modal","admin-settings-modal","detail-modal","edit-contact-modal","untung-modal","biaya-admin-modal","action-modal","pulsa-modal","mutasi-modal","wallet-modal","new-modal"]
           .forEach(id => { const el = document.getElementById(id); if (el && !el.classList.contains("hidden")) closeModal(id); });
       }
     });
@@ -1662,64 +1968,232 @@
       });
     }
 
-    // ==================== RINCIAN PER ORANG + CETAK PDF / WA ====================
+    // ==================== RINCIAN BUKU HUTANG 2 KOLOM + EDIT KONTAK + PDF / WA ====================
+    function getAccountLedgerRows(acc) {
+      // Urutkan terlama -> terbaru untuk hitung saldo berjalan & tanda Pelunasan Utang
+      const chronological = state.history
+        .filter(h => h.accountId === acc.id)
+        .sort((a, b) => {
+          const da = String(a.date || "").localeCompare(String(b.date || ""));
+          if (da !== 0) return da;
+          return Number(a.createdAtMs || 0) - Number(b.createdAtMs || 0);
+        });
+      const sumDelta = chronological.reduce((s, h) => s + Number(h.accDelta || 0), 0);
+      const openingBalance = Number(acc.balance || 0) - sumDelta;
+      let runBal = openingBalance;
+      const isPiutang = acc.kind === "piutang";
+
+      const enriched = chronological.map(h => {
+        runBal += Number(h.accDelta || 0);
+        // Perspektif kas kita:
+        // Menerima (hijau, uang masuk ke kita): piutang_bayar | saya_tambah
+        // Memberi  (merah, uang keluar dari kita): piutang_tambah | saya_ambil
+        const isReceive = h.type === "piutang_bayar" || h.type === "saya_tambah";
+        const isLunasPoint = !isReceive
+          ? (isPiutang ? false : runBal === 0)
+          : (isPiutang ? runBal === 0 : false);
+        let subtitle = h.note || labelType(h.type);
+        if (isLunasPoint && (!h.note || h.note === labelType(h.type) || normName(h.note) === "lunas")) {
+          subtitle = isPiutang ? "Pelunasan Utang" : "Pelunasan / Tarik Habis";
+        } else if (isLunasPoint && !normName(subtitle).includes("lunas")) {
+          subtitle += " • Lunas";
+        }
+        return { ...h, isReceive, runBal, subtitle, isLunasPoint };
+      });
+      return { openingBalance, rowsNewestFirst: enriched.reverse() };
+    }
+
     function openDetailModal(accId) {
       const acc = state.accounts.find(a => a.id === accId);
       if (!acc) return;
       if (acc.kind !== "piutang" && !isAdmin()) return denyAdminOnly("Rincian Tabungan / Utang Saya khusus Admin.");
-
       activeDetailAccId = acc.id;
-      const isPiutang = acc.kind === "piutang";
-      document.getElementById("det-name").textContent = acc.name;
-      document.getElementById("det-sub").textContent = `${isPiutang ? "Piutang Pelanggan" : "Tabungan / Utang Saya"} • ${acc.phone || "Tanpa nomor HP"}`;
-      const balEl = document.getElementById("det-balance");
-      balEl.textContent = fmtRp(acc.balance);
-      balEl.className = `text-xl font-bold ${isPiutang ? "text-rose-700" : "text-emerald-800"}`;
+      renderDetailModal();
+      openModal("detail-modal");
+    }
 
-      const items = state.history.filter(h => h.accountId === acc.id);
-      const wrap = document.getElementById("det-history");
-      if (!items.length) {
-        wrap.innerHTML = `<p class="py-8 text-center text-xs text-slate-400">Belum ada riwayat transaksi baru untuk ${esc(acc.name)}. Saldo saat ini tercatat dari saldo awal / sebelumnya.</p>`;
+    function renderDetailModal() {
+      const acc = state.accounts.find(a => a.id === activeDetailAccId);
+      if (!acc) return;
+      const isPiutang = acc.kind === "piutang";
+      const isLunas = Number(acc.balance || 0) <= 0;
+      const admin = isAdmin();
+      const initial = (acc.name.trim()[0] || "?").toUpperCase();
+
+      const avatar = document.getElementById("det-avatar");
+      avatar.textContent = initial;
+      avatar.className = `w-10 h-10 rounded-full text-white font-bold text-base flex items-center justify-center shrink-0 ${isLunas ? "bg-emerald-600" : (isPiutang ? "bg-rose-600" : "bg-teal-700")}`;
+
+      document.getElementById("det-name").textContent = acc.name;
+      document.getElementById("det-sub").textContent = `${acc.phone || "Tanpa nomor HP"} • ${isPiutang ? "Piutang Pelanggan" : "Utang Saya / Tabungan"}`;
+
+      const badge = document.getElementById("det-status-badge");
+      const balEl = document.getElementById("det-balance");
+      const hintEl = document.getElementById("det-status-hint");
+      if (isLunas) {
+        badge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold";
+        badge.innerHTML = `<i class="fa-solid fa-circle-check"></i> LUNAS`;
+        balEl.textContent = "Rp 0";
+        balEl.className = "text-lg font-bold text-emerald-700";
+        hintEl.textContent = isPiutang
+          ? "Riwayat tetap tersimpan. Tekan BERIKAN jika pelanggan ngutang lagi."
+          : "Riwayat tetap tersimpan. Tekan TERIMA jika ada setoran/pinjaman baru.";
       } else {
-        wrap.innerHTML = items.map(h => {
-          const isPlus = Number(h.accDelta || 0) > 0;
-          const color = isPlus ? (isPiutang ? "text-rose-700" : "text-emerald-700") : "text-slate-800";
-          const sign = isPlus ? "+" : "−";
+        badge.className = isPiutang
+          ? "inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-bold"
+          : "inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold";
+        badge.innerHTML = isPiutang
+          ? `<i class="fa-solid fa-clock"></i> BELUM LUNAS`
+          : `<i class="fa-solid fa-piggy-bank"></i> SALDO AKTIF`;
+        balEl.textContent = fmtRp(acc.balance);
+        balEl.className = `text-2xl font-bold ${isPiutang ? "text-rose-700" : "text-emerald-800"}`;
+        hintEl.textContent = isPiutang ? "Sisa utang pelanggan saat ini" : "Sisa kewajiban / titipan tabungan saat ini";
+      }
+
+      document.getElementById("det-wa-label").textContent = isPiutang ? "Ingatkan" : "Kirim WA";
+
+      // Atur tombol TERIMA & BERIKAN
+      const btnTerima = document.getElementById("det-btn-terima");
+      const btnBerikan = document.getElementById("det-btn-berikan");
+      if (isPiutang) {
+        btnTerima.disabled = isLunas;
+        document.getElementById("det-terima-sub").textContent = "Bayar Utang";
+        const canAdd = canKasir("allowTambahPiutang");
+        btnBerikan.disabled = !canAdd;
+        document.getElementById("det-berikan-sub").textContent = canAdd ? "+ Hutang Baru" : "Terkunci Admin";
+      } else {
+        btnTerima.disabled = false;
+        document.getElementById("det-terima-sub").textContent = "Setor / Pinjam";
+        btnBerikan.disabled = isLunas;
+        document.getElementById("det-berikan-sub").textContent = "Bayar / Tarik";
+      }
+
+      // Render riwayat 2 kolom
+      const { openingBalance, rowsNewestFirst } = getAccountLedgerRows(acc);
+      const wrap = document.getElementById("det-history");
+      let html = "";
+
+      if (rowsNewestFirst.length) {
+        html += rowsNewestFirst.map(h => {
+          const dtLabel = formatDateTimeID(h.date, h.createdAtMs);
+          const walletTag = (h.wallet && h.wallet !== "Tanpa Kas") ? ` • ${esc(h.wallet)}` : "";
+          const profitTag = (admin && Number(h.profit || 0) !== 0) ? ` • <span class="text-emerald-700 font-semibold">Untung ${fmtRp(h.profit)}</span>` : "";
+          const undoBtn = admin ? `<button type="button" onclick="undoHistory('${esc(h.id)}')" class="ml-1.5 text-[10px] text-rose-600 underline">Batal</button>` : "";
           return `
-            <div class="py-2.5 flex items-center justify-between gap-2">
-              <div class="min-w-0">
-                <p class="font-semibold text-slate-800 truncate">${esc(h.note || labelType(h.type))}</p>
-                <p class="text-[11px] text-slate-500">${esc(h.date)} • ${esc(labelType(h.type))}${h.wallet && h.wallet !== "Tanpa Kas" ? " • " + esc(h.wallet) : ""}</p>
+            <div class="bg-white rounded-xl border border-slate-200 px-3 py-2.5 grid grid-cols-12 gap-2 items-center shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+              <div class="col-span-5 min-w-0">
+                <p class="text-[11px] font-medium text-slate-600 leading-tight">${esc(dtLabel)}</p>
+                <p class="text-xs font-semibold text-slate-800 truncate mt-0.5">${esc(h.subtitle)}</p>
+                <p class="text-[10px] text-slate-400 truncate">${esc(labelType(h.type))}${walletTag}${profitTag}${undoBtn}</p>
               </div>
-              <p class="font-bold ${color} shrink-0">${sign}${fmtRp(h.amount)}</p>
+              <div class="col-span-3 text-right">
+                ${h.isReceive ? `<span class="text-xs sm:text-sm font-bold text-emerald-600">${fmtRp(h.amount)}</span>` : `<span class="text-xs text-slate-200">—</span>`}
+              </div>
+              <div class="col-span-4 text-right">
+                ${!h.isReceive ? `<span class="text-xs sm:text-sm font-bold text-rose-600">${fmtRp(h.amount)}</span>` : `<span class="text-xs text-slate-200">—</span>`}
+              </div>
             </div>
           `;
         }).join("");
       }
-      openModal("detail-modal");
+
+      if (openingBalance !== 0) {
+        const showOpenInGive = (isPiutang && openingBalance > 0) || (!isPiutang && openingBalance < 0);
+        html += `
+          <div class="bg-slate-100/90 rounded-xl border border-dashed border-slate-300 px-3 py-2.5 grid grid-cols-12 gap-2 items-center">
+            <div class="col-span-5 min-w-0">
+              <p class="text-xs font-semibold text-slate-600">Saldo Awal</p>
+              <p class="text-[10px] text-slate-400">Catatan sebelumnya</p>
+            </div>
+            <div class="col-span-3 text-right">
+              ${!showOpenInGive ? `<span class="text-xs font-bold text-emerald-700">${fmtRp(Math.abs(openingBalance))}</span>` : `<span class="text-xs text-slate-300">—</span>`}
+            </div>
+            <div class="col-span-4 text-right">
+              ${showOpenInGive ? `<span class="text-xs font-bold text-rose-600">${fmtRp(Math.abs(openingBalance))}</span>` : `<span class="text-xs text-slate-300">—</span>`}
+            </div>
+          </div>
+        `;
+      }
+
+      if (!html) {
+        html = `<p class="py-10 text-center text-xs text-slate-400">Belum ada riwayat transaksi untuk <strong>${esc(acc.name)}</strong>.</p>`;
+      }
+      wrap.innerHTML = html;
+      // Refresh admin-only pencil icon visibility
+      document.querySelectorAll("#detail-modal .admin-only").forEach(el => el.classList.toggle("hidden", !admin));
     }
+
+    function triggerDetailAction(which) {
+      const acc = state.accounts.find(a => a.id === activeDetailAccId);
+      if (!acc) return;
+      const isPiutang = acc.kind === "piutang";
+      const mode = which === "terima"
+        ? (isPiutang ? "piutang_bayar" : "saya_tambah")
+        : (isPiutang ? "piutang_tambah" : "saya_ambil");
+      openActionModal(acc.id, mode);
+    }
+
+    function openEditContactModal() {
+      if (!isAdmin()) return denyAdminOnly();
+      const acc = state.accounts.find(a => a.id === activeDetailAccId);
+      if (!acc) return;
+      document.getElementById("ec-name").value = acc.name || "";
+      document.getElementById("ec-phone").value = acc.phone || "";
+      openModal("edit-contact-modal");
+    }
+
+    document.getElementById("edit-contact-form").addEventListener("submit", async e => {
+      e.preventDefault();
+      if (!isAdmin()) return denyAdminOnly();
+      const accOrig = state.accounts.find(a => a.id === activeDetailAccId);
+      if (!accOrig) return;
+      const nextName = document.getElementById("ec-name").value.trim().replace(/\s+/g, " ");
+      const nextPhone = document.getElementById("ec-phone").value.trim();
+      if (!nextName) return;
+
+      const dup = findAccountByName(accOrig.kind, nextName, accOrig.id);
+      if (dup) {
+        return alert(`Nama "${dup.name}" sudah ada pada daftar ini. Gunakan nama lain agar tidak ganda.`);
+      }
+      const nextAccounts = JSON.parse(JSON.stringify(state.accounts));
+      const target = nextAccounts.find(a => a.id === accOrig.id);
+      if (!target) return;
+      target.name = nextName;
+      target.phone = nextPhone;
+      try {
+        await commitMetaAndHistory(state.wallets, nextAccounts, null);
+        closeModal("edit-contact-modal");
+        state.accounts = nextAccounts;
+        renderDetailModal();
+        showToast("Data kontak diperbarui");
+      } catch (err) {
+        alert("Gagal menyimpan perubahan kontak: " + err.message);
+      }
+    });
 
     function sendPersonWA() {
       const acc = state.accounts.find(a => a.id === activeDetailAccId);
       if (!acc) return;
       if (acc.kind !== "piutang" && !isAdmin()) return denyAdminOnly();
       const isPiutang = acc.kind === "piutang";
-      const items = state.history.filter(h => h.accountId === acc.id).slice(0, 15);
+      const { rowsNewestFirst } = getAccountLedgerRows(acc);
+      const recent = rowsNewestFirst.slice(0, 12);
+      const statusText = acc.balance <= 0 ? "LUNAS (Rp 0)" : fmtRp(acc.balance);
       let lines = [
-        `*STRUK ${isPiutang ? "PIUTANG" : "TABUNGAN/HUTANG"} — Ani_Rdf digital*`,
+        `*${isPiutang ? "PENGINGAT / RINCIAN PIUTANG" : "RINCIAN TABUNGAN / HUTANG"} — Ani_Rdf digital*`,
         `Nama: ${acc.name}`,
-        `Tanggal: ${todayStr()}`,
+        `Tanggal: ${formatDateTimeID(todayStr())}`,
         `--------------------------`
       ];
-      if (items.length) {
-        lines.push(`*Rincian Transaksi Terakhir:*`);
-        items.forEach(h => {
-          const sign = Number(h.accDelta || 0) > 0 ? "+" : "-";
-          lines.push(`• ${h.date} | ${h.note || labelType(h.type)}: ${sign}${fmtRp(h.amount)}`);
+      if (recent.length) {
+        lines.push(`*Riwayat Terakhir:*`);
+        recent.forEach(h => {
+          const arah = h.isReceive ? "Menerima" : "Memberi";
+          lines.push(`• ${formatDateTimeID(h.date, h.createdAtMs)} | ${arah} ${fmtRp(h.amount)} (${h.subtitle})`);
         });
         lines.push(`--------------------------`);
       }
-      lines.push(`*TOTAL SALDO: ${fmtRp(acc.balance)}*`);
+      lines.push(`*STATUS / TOTAL: ${statusText}*`);
       const msg = encodeURIComponent(lines.join("\n"));
       const waUrl = cleanWA(acc.phone) ? `https://wa.me/${cleanWA(acc.phone)}?text=${msg}` : `https://wa.me/?text=${msg}`;
       window.open(waUrl, "_blank");
@@ -1730,43 +2204,50 @@
       if (!acc) return;
       if (acc.kind !== "piutang" && !isAdmin()) return denyAdminOnly();
       const isPiutang = acc.kind === "piutang";
-      const items = state.history.filter(h => h.accountId === acc.id);
-      const rows = items.length
-        ? items.map(h => {
-            const sign = Number(h.accDelta || 0) > 0 ? "+" : "−";
-            return `<tr>
-              <td style="padding:6px 4px;border-bottom:1px dashed #ccc;">${esc(h.date)}</td>
-              <td style="padding:6px 4px;border-bottom:1px dashed #ccc;">${esc(h.note || labelType(h.type))}</td>
-              <td style="padding:6px 4px;border-bottom:1px dashed #ccc;text-align:right;font-weight:bold;">${sign}${fmtRp(h.amount)}</td>
-            </tr>`;
-          }).join("")
-        : `<tr><td colspan="3" style="padding:12px 4px;text-align:center;color:#666;">Tidak ada riwayat tambahan (saldo awal).</td></tr>`;
+      const { openingBalance, rowsNewestFirst } = getAccountLedgerRows(acc);
+      let rows = rowsNewestFirst.map(h => `
+        <tr>
+          <td style="padding:6px 4px;border-bottom:1px dashed #ccc;">${esc(formatDateTimeID(h.date, h.createdAtMs))}<br><span style="color:#555;font-size:10px;">${esc(h.subtitle)}</span></td>
+          <td style="padding:6px 4px;border-bottom:1px dashed #ccc;text-align:right;font-weight:bold;color:#059669;">${h.isReceive ? fmtRp(h.amount) : ""}</td>
+          <td style="padding:6px 4px;border-bottom:1px dashed #ccc;text-align:right;font-weight:bold;color:#dc2626;">${!h.isReceive ? fmtRp(h.amount) : ""}</td>
+        </tr>`).join("");
+      if (openingBalance !== 0) {
+        const showGive = (isPiutang && openingBalance > 0) || (!isPiutang && openingBalance < 0);
+        rows += `<tr>
+          <td style="padding:6px 4px;border-bottom:1px dashed #ccc;">Saldo Awal</td>
+          <td style="padding:6px 4px;border-bottom:1px dashed #ccc;text-align:right;color:#059669;">${!showGive ? fmtRp(Math.abs(openingBalance)) : ""}</td>
+          <td style="padding:6px 4px;border-bottom:1px dashed #ccc;text-align:right;color:#dc2626;">${showGive ? fmtRp(Math.abs(openingBalance)) : ""}</td>
+        </tr>`;
+      }
+      if (!rows) {
+        rows = `<tr><td colspan="3" style="padding:12px 4px;text-align:center;color:#666;">Belum ada riwayat transaksi.</td></tr>`;
+      }
 
       const area = document.getElementById("print-area");
       area.innerHTML = `
-        <div style="max-width:420px;margin:0 auto;font-family:monospace;color:#111;">
+        <div style="max-width:460px;margin:0 auto;font-family:monospace;color:#111;">
           <div style="text-align:center;border-bottom:2px solid #111;padding-bottom:10px;margin-bottom:12px;">
             <h2 style="margin:0;font-size:18px;font-weight:bold;">Ani_Rdf digital</h2>
-            <p style="margin:4px 0 0;font-size:12px;">STRUK RINCIAN ${isPiutang ? "PIUTANG PELANGGAN" : "TABUNGAN / HUTANG"}</p>
+            <p style="margin:4px 0 0;font-size:12px;">LAPORAN ${isPiutang ? "PIUTANG PELANGGAN" : "TABUNGAN / UTANG SAYA"}</p>
           </div>
           <div style="font-size:12px;margin-bottom:12px;">
             <div><strong>Nama:</strong> ${esc(acc.name)}</div>
             <div><strong>No. HP:</strong> ${esc(acc.phone || "-")}</div>
-            <div><strong>Tanggal Cetak:</strong> ${todayStr()}</div>
+            <div><strong>Tanggal Cetak:</strong> ${formatDateTimeID(todayStr())}</div>
           </div>
           <table style="width:100%;border-collapse:collapse;font-size:11px;">
             <thead>
               <tr style="border-bottom:1px solid #111;">
-                <th style="text-align:left;padding:4px;">Tanggal</th>
-                <th style="text-align:left;padding:4px;">Keterangan</th>
-                <th style="text-align:right;padding:4px;">Nominal</th>
+                <th style="text-align:left;padding:4px;">Tanggal / Ket.</th>
+                <th style="text-align:right;padding:4px;">Menerima</th>
+                <th style="text-align:right;padding:4px;">Memberi</th>
               </tr>
             </thead>
             <tbody>${rows}</tbody>
           </table>
           <div style="margin-top:14px;padding-top:10px;border-top:2px solid #111;display:flex;justify-content:space-between;font-size:14px;font-weight:bold;">
-            <span>TOTAL SALDO</span>
-            <span>${fmtRp(acc.balance)}</span>
+            <span>${acc.balance <= 0 ? "STATUS" : "TOTAL SALDO"}</span>
+            <span>${acc.balance <= 0 ? "LUNAS (Rp 0)" : fmtRp(acc.balance)}</span>
           </div>
           <p style="text-align:center;font-size:10px;margin-top:18px;color:#555;">Terima kasih • Ani_Rdf digital</p>
         </div>
@@ -1776,15 +2257,58 @@
       setTimeout(() => area.classList.add("hidden"), 500);
     }
 
-    // ==================== AMBIL KEUNTUNGAN (ADMIN ONLY) ====================
+    // ==================== AMBIL / ALOKASIKAN KEUNTUNGAN & BIAYA ADMIN (ADMIN ONLY) ====================
+    function getSelectedUntungDest() {
+      const el = document.querySelector('input[name="un-dest"]:checked');
+      return el ? el.value : "tarik";
+    }
+
+    function syncUntungUI() {
+      const dest = getSelectedUntungDest();
+      const lainDeduct = document.getElementById("un-lain-deduct").checked;
+      const modalMove = document.getElementById("un-modal-move").checked;
+
+      document.getElementById("un-lain-toggle-wrap").classList.toggle("hidden", dest !== "lain");
+      document.getElementById("un-modal-move-wrap").classList.toggle("hidden", dest !== "ke_modal");
+      document.getElementById("un-move-fields").classList.toggle("hidden", !(dest === "ke_modal" && modalMove));
+      document.getElementById("un-modal-stay-note").classList.toggle("hidden", !(dest === "ke_modal" && !modalMove));
+
+      const showSingleWallet = dest === "tarik" || (dest === "lain" && lainDeduct);
+      document.getElementById("un-wallet-wrap").classList.toggle("hidden", !showSingleWallet);
+
+      const noteEl = document.getElementById("un-note");
+      const btn = document.getElementById("un-submit-btn");
+      if (dest === "tarik") {
+        noteEl.placeholder = "Contoh: Prive / tarik untung bulanan";
+        btn.textContent = "Simpan Tarik Keluar";
+        btn.className = "flex-1 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2.5 rounded-xl";
+      } else if (dest === "ke_modal") {
+        noteEl.placeholder = "Contoh: Tambah modal agen pulsa";
+        btn.textContent = modalMove ? "Pindahkan ke Modal" : "Alihkan ke Modal";
+        btn.className = "flex-1 bg-teal-700 hover:bg-teal-800 text-white font-semibold py-2.5 rounded-xl";
+      } else {
+        noteEl.placeholder = "Contoh: Dana darurat / sedekah / bayar listrik";
+        btn.textContent = "Simpan Alokasi";
+        btn.className = "flex-1 bg-indigo-700 hover:bg-indigo-800 text-white font-semibold py-2.5 rounded-xl";
+      }
+    }
+
     function openAmbilUntungModal() {
       if (!isAdmin()) return denyAdminOnly("Ambil Keuntungan hanya dapat dilakukan oleh Admin.");
-      const avail = getTotalAvailableProfit();
+      const pb = getProfitBreakdown();
       document.getElementById("un-date").value = todayStr();
       document.getElementById("un-amount").value = "";
       document.getElementById("un-wallet").value = "Tunai";
       document.getElementById("un-note").value = "";
-      document.getElementById("untung-info").innerHTML = `Total untung tersedia saat ini: <strong>${fmtRp(avail)}</strong> (bisa diambil semua atau sebagian).`;
+      document.getElementById("un-modal-move").checked = false;
+      document.getElementById("un-lain-deduct").checked = true;
+      document.querySelector('input[name="un-dest"][value="tarik"]').checked = true;
+      document.getElementById("untung-info").innerHTML = `
+        <div class="flex justify-between"><span>Total Untung (Selisih Laba):</span><strong>${fmtSignedRp(pb.available)}</strong></div>
+        <div class="flex justify-between text-[11px] text-emerald-800"><span>Est. sudah di uang fisik:</span><strong>${fmtRp(pb.cashEstimate)}</strong></div>
+        <div class="flex justify-between text-[11px] text-emerald-800"><span>Est. masih di piutang:</span><strong>${fmtRp(pb.pendingInPiutang)}</strong></div>
+      `;
+      syncUntungUI();
       openModal("untung-modal");
     }
 
@@ -1794,19 +2318,118 @@
       if (avail > 0) document.getElementById("un-amount").value = avail;
     }
 
+    function fillProfitCash() {
+      if (!isAdmin()) return;
+      const cash = getProfitBreakdown().cashEstimate;
+      if (cash > 0) document.getElementById("un-amount").value = cash;
+      else showToast("Belum ada estimasi untung cair di fisik", "warn");
+    }
+
     document.getElementById("untung-form").addEventListener("submit", async e => {
       e.preventDefault();
       if (!isAdmin()) return denyAdminOnly();
       const date = document.getElementById("un-date").value || todayStr();
       const amount = Math.floor(Number(document.getElementById("un-amount").value) || 0);
-      const wallet = document.getElementById("un-wallet").value;
+      const dest = getSelectedUntungDest();
       const note = document.getElementById("un-note").value.trim();
       const avail = getTotalAvailableProfit();
 
       if (amount <= 0) return alert("Nominal harus lebih dari 0.");
-      if (avail > 0 && amount > avail) {
-        if (!confirm(`Nominal (${fmtRp(amount)}) melebihi total untung tercatat (${fmtRp(avail)}). Tetap lanjutkan?`)) return;
+      if (amount > avail) {
+        if (!confirm(`Nominal (${fmtRp(amount)}) melebihi total untung tercatat (${fmtSignedRp(avail)}). Tetap lanjutkan?`)) return;
       }
+
+      const nextWallets = { ...state.wallets };
+      let walletLabel = "Tetap di 4 Dompet";
+      let walletDelta = 0;
+      let fromWallet = null;
+      let toWallet = null;
+      let entryName = "Ambil Keuntungan";
+      let finalNote = note;
+
+      if (dest === "tarik") {
+        const w = document.getElementById("un-wallet").value;
+        nextWallets[w] = Number(nextWallets[w] || 0) - amount;
+        walletLabel = w;
+        walletDelta = -amount;
+        entryName = "Ambil Keuntungan";
+        finalNote = note || `Tarik keluar dari ${w}`;
+      } else if (dest === "ke_modal") {
+        const move = document.getElementById("un-modal-move").checked;
+        entryName = "Untung → Modal";
+        if (move) {
+          fromWallet = document.getElementById("un-from-wallet").value;
+          toWallet = document.getElementById("un-to-wallet").value;
+          if (fromWallet === toWallet) return alert("Dompet asal dan tujuan tidak boleh sama.");
+          nextWallets[fromWallet] = Number(nextWallets[fromWallet] || 0) - amount;
+          nextWallets[toWallet] = Number(nextWallets[toWallet] || 0) + amount;
+          walletLabel = `${fromWallet} → ${toWallet}`;
+          finalNote = note || `Masuk ke modal (${fromWallet} → ${toWallet})`;
+        } else {
+          walletLabel = "Tetap di Modal (4 Dompet)";
+          finalNote = note || "Dialihkan ke modal usaha (fisik tetap)";
+        }
+      } else {
+        const deduct = document.getElementById("un-lain-deduct").checked;
+        entryName = "Alokasi Keuntungan";
+        if (deduct) {
+          const w = document.getElementById("un-wallet").value;
+          nextWallets[w] = Number(nextWallets[w] || 0) - amount;
+          walletLabel = w;
+          walletDelta = -amount;
+          finalNote = note || `Alokasi lain (keluar dari ${w})`;
+        } else {
+          walletLabel = "Tetap di 4 Dompet";
+          finalNote = note || "Alokasi lain (tanpa potong dompet)";
+        }
+      }
+
+      try {
+        await commitMetaAndHistory(nextWallets, state.accounts, {
+          date,
+          type: "ambil_untung",
+          actionKind: dest,
+          accountId: null,
+          name: entryName,
+          amount,
+          profit: 0,
+          wallet: walletLabel,
+          fromWallet,
+          toWallet,
+          accDelta: 0,
+          walletDelta,
+          note: finalNote
+        });
+        closeModal("untung-modal");
+        showToast(dest === "ke_modal" ? "Untung dialihkan ke modal usaha" : "Alokasi keuntungan berhasil dicatat");
+      } catch (err) {
+        alert("Gagal menyimpan ke Cloud: " + err.message);
+      }
+    });
+
+    function openBiayaAdminModal() {
+      if (!isAdmin()) return denyAdminOnly("Biaya Admin hanya dapat dicatat oleh Admin.");
+      document.getElementById("ba-date").value = todayStr();
+      document.getElementById("ba-amount").value = "";
+      document.getElementById("ba-wallet").value = "BCA";
+      document.getElementById("ba-note").value = "Admin Bulanan BCA";
+      openModal("biaya-admin-modal");
+    }
+
+    function pickBiayaPreset(label, wallet) {
+      document.getElementById("ba-note").value = label;
+      document.getElementById("ba-wallet").value = wallet;
+      document.getElementById("ba-amount").focus();
+    }
+
+    document.getElementById("biaya-admin-form").addEventListener("submit", async e => {
+      e.preventDefault();
+      if (!isAdmin()) return denyAdminOnly();
+      const date = document.getElementById("ba-date").value || todayStr();
+      const amount = Math.floor(Number(document.getElementById("ba-amount").value) || 0);
+      const wallet = document.getElementById("ba-wallet").value;
+      const note = document.getElementById("ba-note").value.trim() || `Biaya Admin ${wallet}`;
+      if (amount <= 0) return alert("Nominal biaya admin harus lebih dari 0.");
 
       const nextWallets = { ...state.wallets };
       nextWallets[wallet] = Number(nextWallets[wallet] || 0) - amount;
@@ -1814,20 +2437,20 @@
       try {
         await commitMetaAndHistory(nextWallets, state.accounts, {
           date,
-          type: "ambil_untung",
+          type: "biaya_admin",
           accountId: null,
-          name: "Ambil Keuntungan",
+          name: note,
           amount,
           profit: 0,
           wallet,
           accDelta: 0,
           walletDelta: -amount,
-          note: note || `Tarik untung dari ${wallet}`
+          note: `Potong ${wallet} & Total Untung`
         });
-        closeModal("untung-modal");
-        showToast("Ambil keuntungan berhasil dicatat");
+        closeModal("biaya-admin-modal");
+        showToast("Biaya admin berhasil dicatat");
       } catch (err) {
-        alert("Gagal menyimpan ambil untung ke Cloud: " + err.message);
+        alert("Gagal menyimpan biaya admin ke Cloud: " + err.message);
       }
     });
 
@@ -1892,10 +2515,10 @@
       document.getElementById("act-profit-preview").classList.add("hidden");
 
       const meta = {
-        piutang_bayar: { title: "Bayar Piutang Pelanggan", amountLbl: "Nominal Dibayar (Rp)", walletLbl: "Uang Masuk ke Modal", btn: "Terima Pembayaran", cls: "bg-emerald-600 hover:bg-emerald-700" },
-        piutang_tambah: { title: "Tambah Piutang Pelanggan", amountLbl: "Nominal Harga Jual / Hutang (Rp)", walletLbl: "Uang Keluar dari Modal", btn: "Tambah Hutang", cls: "bg-rose-600 hover:bg-rose-700" },
-        saya_ambil: { title: "Ambil Tabungan / Bayar Hutang", amountLbl: "Nominal Diambil / Dibayar (Rp)", walletLbl: "Uang Keluar dari Modal", btn: "Catat Keluar", cls: "bg-amber-600 hover:bg-amber-700" },
-        saya_tambah: { title: "Setor Tabungan / Tambah Hutang", amountLbl: "Nominal Masuk (Rp)", walletLbl: "Uang Masuk ke Modal", btn: "Catat Masuk", cls: "bg-emerald-700 hover:bg-emerald-800" }
+        piutang_bayar: { title: "TERIMA — Bayar Piutang", amountLbl: "Nominal Dibayar (Rp)", walletLbl: "Uang Masuk ke Dompet", btn: "Simpan Pembayaran", cls: "bg-emerald-600 hover:bg-emerald-700" },
+        piutang_tambah: { title: "BERIKAN — Tambah Piutang", amountLbl: "Nominal Harga Jual / Hutang (Rp)", walletLbl: "Uang Keluar dari Dompet", btn: "Simpan Hutang Baru", cls: "bg-rose-600 hover:bg-rose-700" },
+        saya_ambil: { title: "BERIKAN — Bayar Utang / Tarik Tabungan", amountLbl: "Nominal Dibayar / Diambil (Rp)", walletLbl: "Uang Keluar dari Dompet", btn: "Simpan Keluar", cls: "bg-rose-600 hover:bg-rose-700" },
+        saya_tambah: { title: "TERIMA — Setor Tabungan / Pinjaman Baru", amountLbl: "Nominal Diterima (Rp)", walletLbl: "Uang Masuk ke Dompet", btn: "Simpan Masuk", cls: "bg-emerald-700 hover:bg-emerald-800" }
       }[mode];
 
       document.getElementById("act-title").textContent = meta.title;
@@ -1968,6 +2591,11 @@
           note: note || labelType(mode)
         });
         closeModal("action-modal");
+        if (activeDetailAccId === acc.id && !document.getElementById("detail-modal").classList.contains("hidden")) {
+          // Sinkronkan tampilan detail modal langsung setelah transaksi tersimpan
+          state.accounts = nextAccounts;
+          renderDetailModal();
+        }
         showToast(`${labelType(mode)} tersimpan`);
       } catch (err) {
         alert("Gagal menyimpan ke Cloud: " + err.message);
@@ -2144,30 +2772,147 @@
       }
     });
 
-    // ==================== KONTAK BARU ====================
-    function openNewContactModal() {
+    // ==================== KONTAK BARU + AUTOCOMPLETE NAMA LAMA (ANTI GANDA) ====================
+    function renderNewNameSuggestions() {
+      const kind = isAdmin() ? document.getElementById("new-kind").value : "piutang";
+      const raw = document.getElementById("new-name").value;
+      const q = normName(raw);
+      const box = document.getElementById("new-name-suggest");
+      const banner = document.getElementById("new-match-banner");
+
+      const pool = state.accounts.filter(a => a.kind === kind);
+      const exact = q ? pool.find(a => normName(a.name) === q) : null;
+      const matches = q
+        ? pool.filter(a => normName(a.name).includes(q) || String(a.phone || "").includes(q)).slice(0, 10)
+        : pool.slice().sort((a, b) => a.name.localeCompare(b.name, "id")).slice(0, 8);
+
+      if (matches.length && (q || document.activeElement === document.getElementById("new-name"))) {
+        box.innerHTML = matches.map(a => {
+          const badge = a.balance <= 0
+            ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 shrink-0">LUNAS</span>`
+            : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${kind === "piutang" ? "bg-rose-100 text-rose-800" : "bg-teal-100 text-teal-800"} shrink-0">${fmtRp(a.balance)}</span>`;
+          return `
+            <button type="button" onmousedown="event.preventDefault(); selectExistingFromSuggest('${esc(a.id)}')"
+              class="w-full px-3 py-2 text-left hover:bg-slate-50 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <p class="font-semibold text-slate-800 truncate">${esc(a.name)}</p>
+                <p class="text-[10px] text-slate-400 truncate">${esc(a.phone || "Tanpa HP")}</p>
+              </div>
+              ${badge}
+            </button>`;
+        }).join("");
+        box.classList.remove("hidden");
+      } else {
+        box.classList.add("hidden");
+      }
+
+      if (exact) {
+        const statusTxt = exact.balance <= 0 ? "LUNAS (Rp 0)" : fmtRp(exact.balance);
+        banner.innerHTML = `
+          <p><i class="fa-solid fa-link text-teal-700 mr-1"></i>Nama lama ditemukan: <strong>${esc(exact.name)}</strong> (${statusTxt}). Tidak akan membuat data ganda — transaksi akan masuk ke riwayat ini.</p>
+          <button type="button" onclick="openExistingFromNewModal('${esc(exact.id)}')" class="bg-teal-700 hover:bg-teal-800 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg">
+            Buka Riwayat &amp; TERIMA / BERIKAN
+          </button>`;
+        banner.classList.remove("hidden");
+      } else {
+        banner.classList.add("hidden");
+      }
+    }
+
+    function selectExistingFromSuggest(accId) {
+      const acc = state.accounts.find(a => a.id === accId);
+      if (!acc) return;
+      document.getElementById("new-name").value = acc.name;
+      if (acc.phone && !document.getElementById("new-phone").value.trim()) {
+        document.getElementById("new-phone").value = acc.phone;
+      }
+      document.getElementById("new-name-suggest").classList.add("hidden");
+      renderNewNameSuggestions();
+    }
+
+    function openExistingFromNewModal(accId) {
+      closeModal("new-modal");
+      openDetailModal(accId);
+    }
+
+    document.getElementById("new-name").addEventListener("input", renderNewNameSuggestions);
+    document.getElementById("new-name").addEventListener("focus", renderNewNameSuggestions);
+    document.getElementById("new-name").addEventListener("blur", () => {
+      setTimeout(() => document.getElementById("new-name-suggest").classList.add("hidden"), 150);
+    });
+    document.getElementById("new-kind").addEventListener("change", renderNewNameSuggestions);
+
+    function openNewContactModal(defaultKind = "piutang") {
       if (!isAdmin() && !canKasir("allowKontakBaruPiutang")) {
         return denyAdminOnly("Admin mematikan izin tambah kontak baru untuk Kasir.");
       }
       document.getElementById("new-form").reset();
       document.getElementById("new-balance").value = 0;
+      document.getElementById("new-name-suggest").classList.add("hidden");
+      document.getElementById("new-match-banner").classList.add("hidden");
       const admin = isAdmin();
-      document.getElementById("new-modal-title").textContent = admin ? "Tambah Nama / Pos Baru" : "Tambah Pelanggan Piutang Baru";
+      if (admin) {
+        document.getElementById("new-kind").value = defaultKind === "saya" ? "saya" : "piutang";
+      }
+      document.getElementById("new-modal-title").textContent = admin ? "Tambah Nama / Pilih Riwayat Lama" : "Pelanggan Baru / Pilih Lama";
       document.getElementById("new-kind-wrap").classList.toggle("hidden", !admin);
       document.getElementById("new-balance-wrap").classList.toggle("hidden", !admin);
       document.getElementById("new-wallet-wrap").classList.toggle("hidden", !admin);
       document.getElementById("new-kasir-note").classList.toggle("hidden", admin);
       openModal("new-modal");
+      setTimeout(() => document.getElementById("new-name").focus(), 100);
     }
+
     document.getElementById("new-form").addEventListener("submit", async e => {
       e.preventDefault();
-      if (!isAdmin() && !canKasir("allowKontakBaruPiutang")) return denyAdminOnly();
       const kind = isAdmin() ? document.getElementById("new-kind").value : "piutang";
-      const name = document.getElementById("new-name").value.trim();
+      const name = document.getElementById("new-name").value.trim().replace(/\s+/g, " ");
       const phone = document.getElementById("new-phone").value.trim();
       const balance = isAdmin() ? Math.max(0, Math.floor(Number(document.getElementById("new-balance").value) || 0)) : 0;
       const wallet = isAdmin() ? document.getElementById("new-wallet").value : "Tanpa Kas";
       if (!name) return;
+
+      // Cegah duplikat tanpa peduli huruf besar/kecil maupun spasi berlebih
+      const existing = findAccountByName(kind, name);
+      if (existing) {
+        if (balance <= 0) {
+          closeModal("new-modal");
+          showToast(`Masuk ke riwayat lama "${existing.name}"`);
+          openDetailModal(existing.id);
+          return;
+        }
+        const nextAccounts = JSON.parse(JSON.stringify(state.accounts));
+        const target = nextAccounts.find(a => a.id === existing.id);
+        target.balance = Number(target.balance || 0) + balance;
+        if (phone && !target.phone) target.phone = phone;
+        const nextWallets = { ...state.wallets };
+        const walletDelta = kind === "saya" ? balance : -balance;
+        if (wallet !== "Tanpa Kas" && nextWallets[wallet] !== undefined) {
+          nextWallets[wallet] += walletDelta;
+        }
+        try {
+          await commitMetaAndHistory(nextWallets, nextAccounts, {
+            date: todayStr(),
+            type: kind === "piutang" ? "piutang_tambah" : "saya_tambah",
+            accountId: target.id,
+            name: target.name,
+            amount: balance,
+            wallet,
+            accDelta: balance,
+            walletDelta: wallet !== "Tanpa Kas" ? walletDelta : 0,
+            note: kind === "piutang" ? "Tambah utang ke riwayat lama" : "Setor/tambah ke riwayat lama"
+          });
+          closeModal("new-modal");
+          switchTab(kind === "piutang" ? "piutang" : "saya");
+          showToast(`Masuk ke riwayat "${target.name}" (tidak buat baru)`);
+          openDetailModal(target.id);
+        } catch (err) {
+          alert("Gagal menyimpan ke riwayat lama: " + err.message);
+        }
+        return;
+      }
+
+      if (!isAdmin() && !canKasir("allowKontakBaruPiutang")) return denyAdminOnly();
 
       const accId = "cb-" + (kind === "piutang" ? "p" : "s") + "-" + Date.now();
       const nextAccounts = [...state.accounts, { id: accId, kind, no: 0, name, phone, balance }];
@@ -2224,6 +2969,18 @@
         nextWallets[tx.toWallet] = Number(nextWallets[tx.toWallet] || 0) - Number(tx.amount || 0);
         nextWallets["Agen Pulsa"] = Number(nextWallets["Agen Pulsa"] || 0) + Number(tx.cost || 0);
       } else if (tx.type === "ambil_untung") {
+        if (tx.fromWallet && tx.toWallet) {
+          nextWallets[tx.fromWallet] = Number(nextWallets[tx.fromWallet] || 0) + Number(tx.amount || 0);
+          nextWallets[tx.toWallet] = Number(nextWallets[tx.toWallet] || 0) - Number(tx.amount || 0);
+        } else if (tx.walletDelta !== undefined) {
+          if (Number(tx.walletDelta) !== 0 && tx.wallet && nextWallets[tx.wallet] !== undefined) {
+            nextWallets[tx.wallet] = Number(nextWallets[tx.wallet] || 0) - Number(tx.walletDelta);
+          }
+        } else if (tx.wallet && nextWallets[tx.wallet] !== undefined) {
+          // Kompatibilitas data ambil_untung versi lama
+          nextWallets[tx.wallet] = Number(nextWallets[tx.wallet] || 0) + Number(tx.amount || 0);
+        }
+      } else if (tx.type === "biaya_admin") {
         if (tx.wallet && nextWallets[tx.wallet] !== undefined) {
           nextWallets[tx.wallet] = Number(nextWallets[tx.wallet] || 0) + Number(tx.amount || 0);
         }
@@ -2239,13 +2996,18 @@
         const batch = db.batch();
         batch.set(META_REF, {
           app: "Ani_Rdf digital",
-          version: "2.0-cloud-role",
+          version: "3.0-cloud-tablet-ledger",
           wallets: nextWallets,
           accounts: nextAccounts,
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
         }, { merge: true });
         batch.delete(HIST_COL.doc(txId));
         await batch.commit();
+        state.accounts = nextAccounts;
+        state.history = state.history.filter(h => h.id !== txId);
+        if (activeDetailAccId && !document.getElementById("detail-modal").classList.contains("hidden")) {
+          renderDetailModal();
+        }
         showToast("Transaksi dibatalkan & saldo dikembalikan");
       } catch (err) {
         alert("Gagal membatalkan di Cloud: " + err.message);
@@ -2257,43 +3019,61 @@
         piutang_bayar: "Bayar Piutang",
         piutang_tambah: "Tambah Piutang",
         pulsa_tunai: "Pulsa Tunai",
-        ambil_untung: "Ambil Untung",
-        saya_ambil: "Ambil / Bayar",
-        saya_tambah: "Setor / Tambah",
+        ambil_untung: "Ambil / Alokasi Untung",
+        biaya_admin: "Biaya Admin",
+        saya_ambil: "Bayar / Tarik",
+        saya_tambah: "Setor / Pinjam",
         mutasi: "Mutasi Saldo",
         modal: "Atur Modal"
       }[type] || "Transaksi";
     }
 
+    function setListFilter(grp, val) {
+      listFilters[grp] = val;
+      document.querySelectorAll(`.flt-btn[data-fgrp="${grp}"]`).forEach(b => {
+        const active = b.dataset.fval === val;
+        b.classList.toggle("bg-white", active);
+        b.classList.toggle("text-teal-800", active);
+        b.classList.toggle("shadow-sm", active);
+        b.classList.toggle("text-slate-600", !active);
+      });
+      render();
+    }
+
     function cardHTML(acc) {
       const isPiutang = acc.kind === "piutang";
-      const balColor = isPiutang ? "text-rose-700" : "text-emerald-800";
-      const borderCls = isPiutang ? "border-rose-100" : "border-emerald-100";
+      const isLunas = Number(acc.balance || 0) <= 0;
+      const balColor = isLunas ? "text-emerald-700" : (isPiutang ? "text-rose-700" : "text-emerald-800");
+      const borderCls = isLunas ? "border-emerald-200 bg-emerald-50/20" : (isPiutang ? "border-rose-100 bg-white" : "border-emerald-100 bg-white");
+      const statusBadge = isLunas ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 shrink-0"><i class="fa-solid fa-check mr-0.5"></i>LUNAS</span>` : "";
       const waMsg = encodeURIComponent(isPiutang
-        ? `*Info Tagihan Ani_Rdf digital*\nNama: ${acc.name}\nSisa Utang: ${fmtRp(acc.balance)}`
-        : `*Info Saldo Tabungan/Hutang Ani_Rdf digital*\nNama: ${acc.name}\nSaldo Saat Ini: ${fmtRp(acc.balance)}`);
+        ? `*Info Tagihan Ani_Rdf digital*\nNama: ${acc.name}\nStatus: ${isLunas ? "LUNAS (Rp 0)" : fmtRp(acc.balance)}`
+        : `*Info Saldo Tabungan/Hutang Ani_Rdf digital*\nNama: ${acc.name}\nStatus: ${isLunas ? "LUNAS (Rp 0)" : fmtRp(acc.balance)}`);
       const waUrl = cleanWA(acc.phone) ? `https://wa.me/${cleanWA(acc.phone)}?text=${waMsg}` : `https://wa.me/?text=${waMsg}`;
       const showAddPiutang = isPiutang && canKasir("allowTambahPiutang");
       const gridCols = (isPiutang && !showAddPiutang) ? "grid-cols-3" : "grid-cols-4";
 
       return `
-        <div class="bg-white rounded-2xl p-3.5 border ${borderCls} shadow-sm space-y-2.5">
+        <div class="${borderCls} rounded-2xl p-3.5 border shadow-sm space-y-2.5">
           <div class="flex items-start justify-between gap-2 cursor-pointer" onclick="openDetailModal('${esc(acc.id)}')">
             <div class="min-w-0">
-              <p class="font-bold text-slate-800 truncate">${acc.no ? `<span class="text-slate-400 font-normal text-xs mr-1">#${acc.no}</span>` : ""}${esc(acc.name)}</p>
-              <p class="text-[11px] text-slate-500">${esc(acc.phone || "Tanpa nomor HP")} • <span class="text-teal-700 font-semibold">Tap utk Rincian</span></p>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <p class="font-bold text-slate-800 truncate">${acc.no ? `<span class="text-slate-400 font-normal text-xs mr-1">#${acc.no}</span>` : ""}${esc(acc.name)}</p>
+                ${statusBadge}
+              </div>
+              <p class="text-[11px] text-slate-500 mt-0.5">${esc(acc.phone || "Tanpa nomor HP")} • <span class="text-teal-700 font-semibold">Buku Riwayat</span></p>
             </div>
-            <p class="font-bold ${balColor} text-base shrink-0">${fmtRp(acc.balance)}</p>
+            <p class="font-bold ${balColor} text-base shrink-0">${isLunas ? "Rp 0" : fmtRp(acc.balance)}</p>
           </div>
-          <div class="grid ${gridCols} gap-1.5 text-[11px] font-semibold">
+          <div class="grid ${gridCols} gap-1.5 text-[11px] font-bold">
             ${isPiutang ? `
-              <button onclick="openActionModal('${esc(acc.id)}','piutang_bayar')" ${acc.balance <= 0 ? "disabled" : ""} class="bg-emerald-600 disabled:bg-slate-200 disabled:text-slate-400 text-white py-2 rounded-xl">Bayar</button>
-              ${showAddPiutang ? `<button onclick="openActionModal('${esc(acc.id)}','piutang_tambah')" class="bg-rose-50 text-rose-700 border border-rose-200 py-2 rounded-xl">+ Hutang</button>` : ""}
+              <button onclick="openActionModal('${esc(acc.id)}','piutang_bayar')" ${isLunas ? "disabled" : ""} class="bg-emerald-600 disabled:bg-slate-200 disabled:text-slate-400 text-white py-2 rounded-xl">TERIMA</button>
+              ${showAddPiutang ? `<button onclick="openActionModal('${esc(acc.id)}','piutang_tambah')" class="bg-rose-50 text-rose-700 border border-rose-200 py-2 rounded-xl">BERIKAN</button>` : ""}
             ` : `
-              <button onclick="openActionModal('${esc(acc.id)}','saya_ambil')" ${acc.balance <= 0 ? "disabled" : ""} class="bg-amber-600 disabled:bg-slate-200 disabled:text-slate-400 text-white py-2 rounded-xl">Ambil</button>
-              <button onclick="openActionModal('${esc(acc.id)}','saya_tambah')" class="bg-emerald-50 text-emerald-800 border border-emerald-200 py-2 rounded-xl">+ Setor</button>
+              <button onclick="openActionModal('${esc(acc.id)}','saya_tambah')" class="bg-emerald-600 text-white py-2 rounded-xl">TERIMA</button>
+              <button onclick="openActionModal('${esc(acc.id)}','saya_ambil')" ${isLunas ? "disabled" : ""} class="bg-rose-50 text-rose-700 border border-rose-200 disabled:bg-slate-100 disabled:border-slate-200 disabled:text-slate-400 py-2 rounded-xl">BERIKAN</button>
             `}
-            <button onclick="openDetailModal('${esc(acc.id)}')" class="bg-slate-800 text-white py-2 rounded-xl text-center"><i class="fa-solid fa-receipt mr-0.5"></i>Struk</button>
+            <button onclick="openDetailModal('${esc(acc.id)}')" class="bg-slate-800 text-white py-2 rounded-xl text-center"><i class="fa-solid fa-book-open mr-0.5"></i>Riwayat</button>
             <a href="${waUrl}" target="_blank" class="bg-slate-100 text-slate-700 py-2 rounded-xl text-center"><i class="fa-brands fa-whatsapp text-emerald-600 mr-0.5"></i>WA</a>
           </div>
         </div>
@@ -2307,7 +3087,8 @@
         piutang_tambah: "bg-rose-100 text-rose-800",
         pulsa_tunai: "bg-amber-100 text-amber-800",
         ambil_untung: "bg-teal-100 text-teal-800",
-        saya_ambil: "bg-amber-100 text-amber-800",
+        biaya_admin: "bg-orange-100 text-orange-800",
+        saya_ambil: "bg-rose-100 text-rose-800",
         saya_tambah: "bg-sky-100 text-sky-800",
         mutasi: "bg-indigo-100 text-indigo-800",
         modal: "bg-slate-200 text-slate-700"
@@ -2399,32 +3180,57 @@
       const sumP = piutangAll.reduce((s, a) => s + Number(a.balance || 0), 0);
       document.getElementById("sum-piutang").textContent = fmtRp(sumP);
       document.getElementById("head-piutang").textContent = fmtRp(sumP);
-      document.getElementById("cnt-piutang").textContent = `${piutangAll.filter(a => a.balance > 0).length} orang aktif`;
+      const _pA = piutangAll.filter(a => a.balance > 0).length;
+      const _pL = piutangAll.length - _pA;
+      document.getElementById("cnt-piutang").textContent = `${_pA} orang aktif${_pL ? ` • ${_pL} lunas` : ""}`;
+
+      const pAktifCnt = piutangAll.filter(a => a.balance > 0).length;
+      const pLunasCnt = piutangAll.length - pAktifCnt;
+      document.getElementById("fcnt-p-aktif").textContent = pAktifCnt;
+      document.getElementById("fcnt-p-lunas").textContent = pLunasCnt;
+      document.getElementById("fcnt-p-semua").textContent = piutangAll.length;
 
       if (admin) {
         const wTotal = Number(state.wallets.Tunai || 0) + Number(state.wallets.DANA || 0) + Number(state.wallets.BCA || 0) + Number(state.wallets["Agen Pulsa"] || 0);
-        const availProfit = getTotalAvailableProfit();
-        document.getElementById("sum-profit").textContent = (availProfit < 0 ? "−" : "") + fmtRp(Math.abs(availProfit));
+        const pb = getProfitBreakdown();
+        document.getElementById("sum-profit").textContent = fmtSignedRp(pb.available);
+        document.getElementById("sum-profit-cash").textContent = fmtRp(pb.cashEstimate);
+        document.getElementById("sum-profit-pending").textContent = fmtRp(pb.pendingInPiutang);
+        document.getElementById("sum-profit-breakdown").textContent = `Laba ${fmtRp(pb.grossProfit)} • Admin −${fmtRp(pb.adminFees)} • Diambil/Dialihkan −${fmtRp(pb.profitTaken)}`;
 
         const sayaAll = state.accounts.filter(a => a.kind === "saya");
+        const sAktifCnt = sayaAll.filter(a => a.balance > 0).length;
+        const sLunasCnt = sayaAll.length - sAktifCnt;
         const sumS = sayaAll.reduce((s, a) => s + Number(a.balance || 0), 0);
         document.getElementById("sum-saya").textContent = fmtRp(sumS);
         document.getElementById("head-saya").textContent = fmtRp(sumS);
-        document.getElementById("cnt-saya").textContent = `${sayaAll.filter(a => a.balance > 0).length} pos aktif`;
+        document.getElementById("cnt-saya").textContent = `${sAktifCnt} pos aktif${sLunasCnt ? ` • ${sLunasCnt} lunas` : ""}`;
+        document.getElementById("fcnt-s-aktif").textContent = sAktifCnt;
+        document.getElementById("fcnt-s-lunas").textContent = sLunasCnt;
+        document.getElementById("fcnt-s-semua").textContent = sayaAll.length;
 
         const diff = sumP - sumS;
-        document.getElementById("sum-diff").textContent = (diff < 0 ? "−" : "") + fmtRp(Math.abs(diff)) + (diff < 0 ? " (kewajiban bersih)" : "");
+        document.getElementById("sum-diff").textContent = fmtSignedRp(diff) + (diff < 0 ? " (kewajiban bersih)" : "");
         const net = wTotal + sumP - sumS;
-        document.getElementById("sum-net").textContent = (net < 0 ? "−" : "") + fmtRp(Math.abs(net));
+        document.getElementById("sum-net").textContent = fmtSignedRp(net);
 
-        const qS = document.getElementById("search-saya").value.trim().toLowerCase();
-        const showZS = document.getElementById("show-zero-saya").checked;
-        const listS = sayaAll
-          .filter(a => (showZS || a.balance > 0) && (!qS || a.name.toLowerCase().includes(qS) || String(a.phone || "").includes(qS)))
-          .sort((a, b) => b.balance - a.balance);
+        const qS = normName(document.getElementById("search-saya").value);
+        const modeS = listFilters.saya || "aktif";
+        const matchS = sayaAll.filter(a => !qS || normName(a.name).includes(qS) || String(a.phone || "").includes(qS));
+        const listS = matchS
+          .filter(a => modeS === "semua" ? true : (modeS === "lunas" ? a.balance <= 0 : a.balance > 0))
+          .sort((a, b) => (b.balance - a.balance) || a.name.localeCompare(b.name, "id"));
+        const hiddenLunasS = (modeS === "aktif" && qS) ? matchS.filter(a => a.balance <= 0).length : 0;
+        const hintS = document.getElementById("saya-lunas-hint");
+        if (hiddenLunasS > 0) {
+          hintS.innerHTML = `<button type="button" onclick="setListFilter('saya','lunas')" class="w-full text-left text-xs bg-emerald-50 border border-emerald-200 text-emerald-800 px-3 py-2 rounded-xl font-semibold"><i class="fa-solid fa-circle-check mr-1"></i>Ditemukan ${hiddenLunasS} pos <strong>LUNAS</strong> cocok — ketuk untuk membuka riwayatnya →</button>`;
+          hintS.classList.remove("hidden");
+        } else {
+          hintS.classList.add("hidden");
+        }
         document.getElementById("list-saya").innerHTML = listS.length
           ? listS.map(cardHTML).join("")
-          : `<p class="py-8 text-center text-xs text-slate-400 bg-white rounded-2xl border border-slate-200">Tidak ada data tabungan/hutang ditemukan.</p>`;
+          : `<p class="md:col-span-2 py-8 text-center text-xs text-slate-400 bg-white rounded-2xl border border-slate-200">Tidak ada data tabungan/utang pada tab ${modeS.toUpperCase()}.</p>`;
       } else {
         renderKasirShiftStats();
         document.getElementById("list-saya").innerHTML = "";
@@ -2432,33 +3238,47 @@
 
       const recentSource = admin ? state.history : filterHistoryForRole(state.history, true);
       document.getElementById("home-recent").innerHTML = recentSource.length
-        ? recentSource.slice(0, 6).map(historyRowHTML).join("")
+        ? recentSource.slice(0, 8).map(historyRowHTML).join("")
         : `<p class="py-5 text-center text-xs text-slate-400">${admin ? "Belum ada transaksi baru." : "Belum ada transaksi hari ini."}</p>`;
 
-      const qP = document.getElementById("search-piutang").value.trim().toLowerCase();
-      const showZP = document.getElementById("show-zero-piutang").checked;
-      const listP = piutangAll
-        .filter(a => (showZP || a.balance > 0) && (!qP || a.name.toLowerCase().includes(qP) || String(a.phone || "").includes(qP)))
-        .sort((a, b) => b.balance - a.balance);
+      const qP = normName(document.getElementById("search-piutang").value);
+      const modeP = listFilters.piutang || "aktif";
+      const matchP = piutangAll.filter(a => !qP || normName(a.name).includes(qP) || String(a.phone || "").includes(qP));
+      const listP = matchP
+        .filter(a => modeP === "semua" ? true : (modeP === "lunas" ? a.balance <= 0 : a.balance > 0))
+        .sort((a, b) => (b.balance - a.balance) || a.name.localeCompare(b.name, "id"));
+      const hiddenLunasP = (modeP === "aktif" && qP) ? matchP.filter(a => a.balance <= 0).length : 0;
+      const hintP = document.getElementById("piutang-lunas-hint");
+      if (hiddenLunasP > 0) {
+        hintP.innerHTML = `<button type="button" onclick="setListFilter('piutang','lunas')" class="w-full text-left text-xs bg-emerald-50 border border-emerald-200 text-emerald-800 px-3 py-2 rounded-xl font-semibold"><i class="fa-solid fa-circle-check mr-1"></i>Ditemukan ${hiddenLunasP} pelanggan <strong>LUNAS</strong> cocok — ketuk untuk membuka riwayatnya →</button>`;
+        hintP.classList.remove("hidden");
+      } else {
+        hintP.classList.add("hidden");
+      }
       document.getElementById("list-piutang").innerHTML = listP.length
         ? listP.map(cardHTML).join("")
-        : `<p class="py-8 text-center text-xs text-slate-400 bg-white rounded-2xl border border-slate-200">Tidak ada data piutang ditemukan.</p>`;
+        : `<p class="md:col-span-2 py-8 text-center text-xs text-slate-400 bg-white rounded-2xl border border-slate-200">Tidak ada data piutang pada tab ${modeP.toUpperCase()}.</p>`;
 
-      const qR = document.getElementById("search-riwayat").value.trim().toLowerCase();
+      // Jika Buku Hutang sedang terbuka, ikut sinkronisasi real-time dari Cloud
+      if (activeDetailAccId && !document.getElementById("detail-modal").classList.contains("hidden")) {
+        renderDetailModal();
+      }
+
+      const qR = normName(document.getElementById("search-riwayat").value);
       const fType = document.getElementById("filter-history-type").value;
       const fRole = admin ? document.getElementById("filter-history-role").value : "";
       const roleBaseHist = filterHistoryForRole(state.history, false);
       const listR = roleBaseHist.filter(h =>
         (!fType || h.type === fType) &&
         (!fRole || h.actorRole === fRole) &&
-        (!qR || String(h.name || "").toLowerCase().includes(qR) || String(h.note || "").toLowerCase().includes(qR))
+        (!qR || normName(h.name).includes(qR) || normName(h.note).includes(qR) || normName(h.wallet).includes(qR))
       );
       document.getElementById("list-riwayat").innerHTML = listR.length
         ? listR.map(historyRowHTML).join("")
         : `<p class="py-8 text-center text-xs text-slate-400">${admin || canKasir("allowSeeAllHistory") ? "Belum ada riwayat transaksi." : "Belum ada riwayat transaksi hari ini."}</p>`;
     }
 
-    ["search-piutang", "show-zero-piutang", "search-saya", "show-zero-saya", "search-riwayat", "filter-history-type", "filter-history-role"].forEach(id => {
+    ["search-piutang", "search-saya", "search-riwayat", "filter-history-type", "filter-history-role"].forEach(id => {
       const el = document.getElementById(id);
       if (el) {
         el.addEventListener("input", render);
@@ -2501,7 +3321,7 @@
         };
         await META_REF.set({
           app: "Ani_Rdf digital",
-          version: "2.0-cloud-role",
+          version: "3.0-cloud-tablet-ledger",
           wallets: nextWallets,
           accounts: json.accounts,
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -2519,7 +3339,7 @@
       try {
         await META_REF.set({
           app: "Ani_Rdf digital",
-          version: "2.0-cloud-role",
+          version: "3.0-cloud-tablet-ledger",
           wallets: { Tunai: 0, DANA: 0, BCA: 0, "Agen Pulsa": 0 },
           accounts: JSON.parse(JSON.stringify(INITIAL_ACCOUNTS)),
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
