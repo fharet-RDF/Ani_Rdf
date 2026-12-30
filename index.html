@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Ani_Rdf digital — Cloud</title>
+  <title>Ani_Rdf digital — Cloud (Admin &amp; Kasir)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -26,6 +26,11 @@
   <!-- ==================== AREA KHUSUS CETAK PDF / STRUK ==================== -->
   <div id="print-area" class="hidden"></div>
 
+  <!-- ==================== TOAST NOTIFIKASI ==================== -->
+  <div id="toast-box" class="fixed top-4 left-1/2 -translate-x-1/2 z-[70] pointer-events-none hidden no-print">
+    <div id="toast-inner" class="px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold text-white bg-slate-900 flex items-center gap-2"></div>
+  </div>
+
   <!-- ==================== LAYAR LOGIN FIREBASE ==================== -->
   <div id="auth-screen" class="fixed inset-0 z-50 bg-slate-900/95 flex items-center justify-center p-4 no-print">
     <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl p-6 space-y-5">
@@ -34,7 +39,7 @@
           <i class="fa-solid fa-store text-2xl"></i>
         </div>
         <h1 class="text-xl font-bold text-slate-800">Ani_Rdf digital</h1>
-        <p class="text-xs text-slate-500 mt-1">Cloud Firebase • 4 Dompet, Piutang, Tabungan & Untung</p>
+        <p class="text-xs text-slate-500 mt-1">Cloud Firebase • Mode Admin &amp; Kasir</p>
       </div>
       <form id="login-form" class="space-y-3">
         <div>
@@ -55,8 +60,66 @@
         </button>
       </form>
       <div class="flex items-center justify-between text-[11px]">
-        <button onclick="sendResetEmail()" class="text-teal-700 font-semibold hover:underline">Lupa Kata Sandi?</button>
+        <button type="button" onclick="sendResetEmail()" class="text-teal-700 font-semibold hover:underline">Lupa Kata Sandi?</button>
         <span class="text-slate-400">Sinkronisasi real-time</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== LAYAR PILIH MODE (ADMIN / KASIR) ==================== -->
+  <div id="role-screen" class="fixed inset-0 z-40 bg-slate-900/95 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl p-6 space-y-5">
+      <div class="text-center">
+        <div class="w-14 h-14 bg-teal-700 text-white rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-lg">
+          <i class="fa-solid fa-user-shield text-2xl"></i>
+        </div>
+        <h2 class="text-lg font-bold text-slate-800">Pilih Mode Akses</h2>
+        <p id="role-cloud-status" class="text-xs text-slate-500 mt-1">Menghubungkan ke Cloud...</p>
+      </div>
+
+      <div class="space-y-3">
+        <!-- Kartu Kasir -->
+        <div class="rounded-2xl border border-amber-200 bg-amber-50/70 p-4 space-y-2.5">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-cash-register"></i>
+            </div>
+            <div>
+              <p class="font-bold text-sm text-slate-800">Mode Kasir</p>
+              <p class="text-[11px] text-slate-600">Pulsa tunai, bayar piutang, cetak struk &amp; WA.</p>
+            </div>
+          </div>
+          <input id="role-kasir-name" type="text" maxlength="24" placeholder="Nama kasir (opsional, mis. Siti)"
+            class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          <button type="button" onclick="enterKasirMode()"
+            class="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-2.5 rounded-xl text-sm transition shadow-sm">
+            <i class="fa-solid fa-right-to-bracket mr-1"></i> Masuk sebagai Kasir
+          </button>
+        </div>
+
+        <!-- Kartu Admin -->
+        <div class="rounded-2xl border border-teal-200 bg-teal-50/70 p-4 space-y-2.5">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-teal-700 text-white flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-key"></i>
+            </div>
+            <div>
+              <p class="font-bold text-sm text-slate-800">Mode Admin (PIN)</p>
+              <p class="text-[11px] text-slate-600">Akses penuh modal, untung, tabungan &amp; pengaturan.</p>
+            </div>
+          </div>
+          <button type="button" onclick="openAdminPinModal()"
+            class="w-full bg-teal-700 hover:bg-teal-800 text-white font-bold py-2.5 rounded-xl text-sm transition shadow-sm">
+            <i class="fa-solid fa-shield-halved mr-1"></i> Masuk sebagai Admin
+          </button>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-[11px]">
+        <span id="role-user-email" class="text-slate-400 truncate max-w-[190px]"></span>
+        <button type="button" onclick="logoutFirebase()" class="text-rose-600 font-semibold hover:underline shrink-0">
+          <i class="fa-solid fa-right-from-bracket mr-0.5"></i> Keluar Akun
+        </button>
       </div>
     </div>
   </div>
@@ -64,25 +127,39 @@
   <!-- ==================== APLIKASI UTAMA ==================== -->
   <div id="app-shell" class="hidden no-print">
     <!-- Header -->
-    <header class="bg-teal-900 text-white px-4 py-3 sticky top-0 z-30 shadow">
+    <header id="app-header" class="bg-teal-900 text-white px-4 py-3 sticky top-0 z-30 shadow">
       <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
-        <div>
-          <h1 class="font-bold text-base leading-tight">Ani_Rdf digital</h1>
-          <p class="text-[11px] text-teal-200 flex items-center gap-1.5">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 class="font-bold text-base leading-tight truncate">Ani_Rdf digital</h1>
+            <span id="role-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500 text-white shrink-0">ADMIN</span>
+          </div>
+          <p class="text-[11px] text-teal-200 flex items-center gap-1.5 mt-0.5">
             <span id="conn-badge"><i class="fa-solid fa-circle text-emerald-400 text-[8px] mr-1"></i>Cloud Online</span>
             <span>•</span>
             <span id="sync-status">Tersinkron</span>
           </p>
         </div>
-        <div class="flex items-center gap-1.5">
+        <div class="flex items-center gap-1.5 shrink-0">
           <button onclick="openPulsaTunaiModal()" class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold px-2.5 py-1.5 rounded-lg">
-            <i class="fa-solid fa-bolt mr-1"></i> Pulsa Tunai
+            <i class="fa-solid fa-bolt"></i><span class="hidden sm:inline ml-1">Pulsa Tunai</span>
           </button>
-          <button onclick="openNewContactModal()" class="bg-teal-700 hover:bg-teal-600 text-white text-xs font-semibold px-2.5 py-1.5 rounded-lg">
-            <i class="fa-solid fa-user-plus mr-1"></i> Baru
+          <button id="btn-header-new" onclick="openNewContactModal()" class="bg-teal-700 hover:bg-teal-600 text-white text-xs font-semibold px-2.5 py-1.5 rounded-lg">
+            <i class="fa-solid fa-user-plus"></i><span class="hidden sm:inline ml-1">Baru</span>
           </button>
-          <button onclick="logout()" title="Keluar" class="bg-teal-800 hover:bg-teal-700 text-white text-xs px-2.5 py-1.5 rounded-lg">
+          <!-- Admin Only Buttons -->
+          <button id="btn-header-settings" onclick="openAdminSettingsModal()" title="Edit PIN &amp; Izin Kasir" class="admin-only bg-teal-800 hover:bg-teal-700 text-white text-xs px-2.5 py-1.5 rounded-lg">
+            <i class="fa-solid fa-gear"></i>
+          </button>
+          <button id="btn-header-lock" onclick="lockToKasirMode()" title="Kunci ke Mode Kasir" class="admin-only bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold px-2.5 py-1.5 rounded-lg">
+            <i class="fa-solid fa-lock"></i><span class="hidden sm:inline ml-1">Kasir</span>
+          </button>
+          <button id="btn-header-logout" onclick="logoutFirebase()" title="Keluar" class="admin-only bg-teal-800 hover:bg-teal-700 text-white text-xs px-2.5 py-1.5 rounded-lg">
             <i class="fa-solid fa-right-from-bracket"></i>
+          </button>
+          <!-- Kasir Only Button -->
+          <button id="btn-header-admin" onclick="openAdminPinModal()" title="Masuk Mode Admin" class="kasir-only hidden bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold px-2.5 py-1.5 rounded-lg">
+            <i class="fa-solid fa-user-shield mr-1"></i>Admin
           </button>
         </div>
       </div>
@@ -90,17 +167,93 @@
 
     <main class="max-w-3xl mx-auto p-4 space-y-4">
 
-      <!-- TAB 1: RINGKASAN -->
+      <!-- TAB 1: RINGKASAN / BERANDA -->
       <section id="tab-home" class="tab-panel space-y-4">
-        <!-- 4 Tempat Modal / Dompet -->
-        <div class="space-y-2">
+
+        <!-- Banner Peringatan PIN Default (Admin Only) -->
+        <div id="default-pin-banner" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+          <div class="text-xs text-amber-900">
+            <p class="font-bold"><i class="fa-solid fa-triangle-exclamation mr-1"></i>PIN Admin masih bawaan (default)</p>
+            <p class="text-[11px] text-amber-800 mt-0.5">Segera ubah PIN Admin agar kasir tidak bisa membuka pengaturan &amp; data pribadi.</p>
+          </div>
+          <button onclick="openAdminSettingsModal('pin')" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3 py-2 rounded-xl shrink-0">
+            Ganti PIN
+          </button>
+        </div>
+
+        <!-- PANEL KHUSUS KASIR: INFO SHIFT & REKAP HARI INI -->
+        <div id="kasir-home-panel" class="kasir-only hidden space-y-4">
+          <div class="bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-2xl p-4 shadow-sm flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p class="text-[11px] text-amber-100 font-medium"><i class="fa-solid fa-cash-register mr-1"></i>Mode Kasir Aktif</p>
+              <p id="kasir-display-name" class="text-lg font-bold truncate">Kasir</p>
+              <p class="text-[11px] text-amber-100 mt-0.5">Transaksi otomatis bertanda kasir &amp; tanggal hari ini (<span id="kasir-today-label"></span>).</p>
+            </div>
+            <button onclick="changeKasirName()" class="bg-white/20 hover:bg-white/30 text-white text-[11px] font-semibold px-3 py-2 rounded-xl shrink-0">
+              Ubah Nama
+            </button>
+          </div>
+
+          <!-- Ringkasan Setoran Shift Hari Ini -->
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="font-bold text-sm text-slate-800">Ringkasan Transaksi Hari Ini</h2>
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Shift Kasir</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="bg-amber-50 border border-amber-200 rounded-xl p-3">
+                <p class="text-[11px] font-semibold text-amber-800">Pulsa / Token Tunai</p>
+                <p id="ks-pulsa-total" class="text-base font-bold text-slate-900 mt-0.5">Rp 0</p>
+                <p id="ks-pulsa-cnt" class="text-[11px] text-amber-700">0 transaksi</p>
+              </div>
+              <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+                <p class="text-[11px] font-semibold text-emerald-800">Bayar Piutang Masuk</p>
+                <p id="ks-bayar-total" class="text-base font-bold text-slate-900 mt-0.5">Rp 0</p>
+                <p id="ks-bayar-cnt" class="text-[11px] text-emerald-700">0 pembayaran</p>
+              </div>
+              <div class="bg-sky-50 border border-sky-200 rounded-xl p-3">
+                <p class="text-[11px] font-semibold text-sky-800">Uang Tunai Masuk</p>
+                <p id="ks-in-tunai" class="text-base font-bold text-slate-900 mt-0.5">Rp 0</p>
+                <p class="text-[10px] text-sky-700">Wajib ada di laci kasir</p>
+              </div>
+              <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3">
+                <p class="text-[11px] font-semibold text-indigo-800">Non-Tunai (DANA/BCA)</p>
+                <p id="ks-in-nontunai" class="text-base font-bold text-slate-900 mt-0.5">Rp 0</p>
+                <p class="text-[10px] text-indigo-700">Pembayaran transfer/e-wallet</p>
+              </div>
+            </div>
+            <div id="ks-utang-wrap" class="bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5 flex items-center justify-between text-xs">
+              <span class="text-rose-800 font-semibold">Tambah Piutang Baru Hari Ini (<span id="ks-utang-cnt">0</span>)</span>
+              <span id="ks-utang-total" class="font-bold text-rose-800">Rp 0</span>
+            </div>
+          </div>
+
+          <!-- Tombol Cepat Kasir -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="openPulsaTunaiModal()" class="bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs py-3.5 px-3 rounded-2xl shadow-sm flex items-center justify-center gap-2">
+              <i class="fa-solid fa-bolt"></i> Jual Pulsa / Token
+            </button>
+            <button onclick="switchTab('piutang')" class="bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs py-3.5 px-3 rounded-2xl shadow-sm flex items-center justify-center gap-2">
+              <i class="fa-solid fa-hand-holding-dollar"></i> Piutang Pelanggan
+            </button>
+            <button id="ks-btn-new" onclick="openNewContactModal()" class="bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 font-bold text-xs py-3 px-3 rounded-2xl flex items-center justify-center gap-2">
+              <i class="fa-solid fa-user-plus text-teal-700"></i> Pelanggan Baru
+            </button>
+            <button id="ks-btn-mutasi" onclick="openMutasiModal()" class="hidden bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 font-bold text-xs py-3 px-3 rounded-2xl flex items-center justify-center gap-2">
+              <i class="fa-solid fa-arrow-right-arrow-left text-sky-700"></i> Mutasi Saldo
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 Tempat Modal / Dompet (Admin Always, Kasir hanya jika diizinkan Admin) -->
+        <div id="wallets-section" class="space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h2 class="font-bold text-sm text-slate-800">Modal di 4 Tempat</h2>
             <div class="flex items-center gap-3 text-xs font-semibold">
-              <button onclick="openMutasiModal()" class="text-sky-700 hover:underline">
+              <button id="btn-open-mutasi" onclick="openMutasiModal()" class="text-sky-700 hover:underline">
                 <i class="fa-solid fa-arrow-right-arrow-left mr-0.5"></i> Mutasi Saldo
               </button>
-              <button onclick="openWalletModal()" class="text-teal-700 hover:underline">
+              <button onclick="openWalletModal()" class="admin-only text-teal-700 hover:underline">
                 <i class="fa-solid fa-pen mr-0.5"></i> Atur Saldo
               </button>
             </div>
@@ -129,34 +282,34 @@
           </div>
         </div>
 
-        <!-- KARTU TOTAL UNTUNG & AMBIL KEUNTUNGAN -->
-        <div class="bg-gradient-to-r from-emerald-600 to-teal-700 text-white rounded-2xl p-4 shadow-sm flex items-center justify-between gap-3">
+        <!-- KARTU TOTAL UNTUNG & AMBIL KEUNTUNGAN (ADMIN ONLY) -->
+        <div class="admin-only bg-gradient-to-r from-emerald-600 to-teal-700 text-white rounded-2xl p-4 shadow-sm flex items-center justify-between gap-3">
           <div class="min-w-0">
             <p class="text-[11px] text-emerald-100 font-medium"><i class="fa-solid fa-coins mr-1"></i>Total Untung Tersedia (Bisa Diambil)</p>
             <p id="sum-profit" class="text-xl font-bold mt-0.5">Rp 0</p>
-            <p id="sum-profit-sub" class="text-[10px] text-emerald-100 mt-0.5">Akumulasi untung pulsa/token & lainnya</p>
+            <p id="sum-profit-sub" class="text-[10px] text-emerald-100 mt-0.5">Akumulasi untung pulsa/token &amp; lainnya</p>
           </div>
           <button onclick="openAmbilUntungModal()" class="bg-white text-teal-800 hover:bg-emerald-50 text-xs font-bold px-3.5 py-2.5 rounded-xl shadow shrink-0">
             <i class="fa-solid fa-hand-holding-dollar mr-1"></i> Ambil Untung
           </button>
         </div>
 
-        <!-- Ringkasan Piutang & Hutang/Tabungan -->
-        <div class="grid grid-cols-2 gap-3">
+        <!-- Ringkasan Piutang & Hutang/Tabungan (ADMIN ONLY for Tabungan/Hutang) -->
+        <div id="summary-cards-grid" class="grid grid-cols-2 gap-3">
           <button onclick="switchTab('piutang')" class="text-left bg-rose-50 border border-rose-200 rounded-2xl p-4 hover:border-rose-400 transition">
             <p class="text-[11px] font-semibold text-rose-700">Utang Pelanggan</p>
             <p id="sum-piutang" class="text-lg font-bold text-rose-800 mt-1">Rp 0</p>
             <p id="cnt-piutang" class="text-[11px] text-rose-600 mt-0.5">0 orang aktif</p>
           </button>
-          <button onclick="switchTab('saya')" class="text-left bg-emerald-50 border border-emerald-200 rounded-2xl p-4 hover:border-emerald-400 transition">
+          <button onclick="switchTab('saya')" class="admin-only text-left bg-emerald-50 border border-emerald-200 rounded-2xl p-4 hover:border-emerald-400 transition">
             <p class="text-[11px] font-semibold text-emerald-800">Utang Saya / Tabungan</p>
             <p id="sum-saya" class="text-lg font-bold text-emerald-900 mt-1">Rp 0</p>
             <p id="cnt-saya" class="text-[11px] text-emerald-700 mt-0.5">0 pos aktif</p>
           </button>
         </div>
 
-        <!-- Posisi Bersih -->
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-1.5">
+        <!-- Posisi Bersih (ADMIN ONLY) -->
+        <div class="admin-only bg-white rounded-2xl p-4 border border-slate-200 space-y-1.5">
           <div class="flex items-center justify-between text-xs">
             <span class="text-slate-500">Selisih Piutang − Utang Saya</span>
             <span id="sum-diff" class="font-bold text-slate-800">Rp 0</span>
@@ -170,19 +323,34 @@
         <!-- Riwayat Terbaru -->
         <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-3">
           <div class="flex items-center justify-between">
-            <h3 class="font-bold text-sm text-slate-800">Riwayat Terbaru</h3>
+            <h3 id="home-recent-title" class="font-bold text-sm text-slate-800">Riwayat Terbaru</h3>
             <button onclick="switchTab('riwayat')" class="text-xs text-teal-700 font-semibold">Lihat Semua →</button>
           </div>
           <div id="home-recent" class="divide-y divide-slate-100 text-sm"></div>
         </div>
 
-        <!-- Backup & Akun -->
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-2.5">
+        <!-- Catatan Khusus Kasir -->
+        <div class="kasir-only hidden bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-[11px] text-slate-600 flex items-start gap-2">
+          <i class="fa-solid fa-circle-info text-slate-400 mt-0.5"></i>
+          <p>Untuk <strong>membatalkan transaksi salah input</strong>, <strong>mengatur saldo modal</strong>, <strong>melihat untung/tabungan</strong>, atau <strong>keluar akun</strong>, silakan minta Admin memasukkan PIN melalui tombol <strong>Admin</strong> di kanan atas.</p>
+        </div>
+
+        <!-- Backup, PIN & Akun (ADMIN ONLY) -->
+        <div class="admin-only bg-white rounded-2xl p-4 border border-slate-200 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
-            <h3 class="font-bold text-sm text-slate-800">Backup & Akun Cloud</h3>
+            <h3 class="font-bold text-sm text-slate-800">Keamanan Admin, Backup &amp; Cloud</h3>
             <span id="user-email-label" class="text-[11px] text-slate-500 truncate"></span>
           </div>
           <div class="flex flex-wrap gap-2">
+            <button onclick="openAdminSettingsModal('pin')" class="bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-semibold px-4 py-2 rounded-xl">
+              <i class="fa-solid fa-key mr-1"></i> Edit PIN Admin
+            </button>
+            <button onclick="openAdminSettingsModal('perms')" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold px-4 py-2 rounded-xl">
+              <i class="fa-solid fa-sliders mr-1"></i> Izin Kasir
+            </button>
+            <button onclick="lockToKasirMode()" class="bg-slate-700 hover:bg-slate-800 text-white text-xs font-semibold px-3 py-2 rounded-xl">
+              <i class="fa-solid fa-lock mr-1"></i> Kunci ke Kasir
+            </button>
             <button onclick="exportData()" class="bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold px-4 py-2 rounded-xl">
               <i class="fa-solid fa-download mr-1"></i> Backup JSON
             </button>
@@ -194,7 +362,7 @@
               Reset Awal PDF
             </button>
           </div>
-          <p class="text-[11px] text-slate-500">Data tersimpan di Firebase Cloud (koleksi <code>ani_rdf_clean_meta</code> &amp; <code>ani_rdf_clean_history</code>) dan otomatis tersinkron ke semua perangkat Anda.</p>
+          <p class="text-[11px] text-slate-500">Data tersimpan di Firebase Cloud (koleksi <code>ani_rdf_clean_meta</code> &amp; <code>ani_rdf_clean_history</code>). Hash PIN Admin &amp; izin kasir ikut tersinkron ke semua perangkat (tanpa terhapus saat backup/reset).</p>
         </div>
       </section>
 
@@ -213,11 +381,11 @@
         <div id="list-piutang" class="space-y-2.5"></div>
       </section>
 
-      <!-- TAB 3: UTANG SAYA / TABUNGAN -->
+      <!-- TAB 3: UTANG SAYA / TABUNGAN (ADMIN ONLY) -->
       <section id="tab-saya" class="tab-panel hidden space-y-3">
         <div class="flex items-center justify-between gap-2">
           <div>
-            <h2 class="font-bold text-base text-slate-800">Utang Saya & Tabungan</h2>
+            <h2 class="font-bold text-base text-slate-800">Utang Saya &amp; Tabungan</h2>
             <p class="text-xs text-emerald-700 font-semibold">Total: <span id="head-saya">Rp 0</span></p>
           </div>
           <label class="text-xs text-slate-600 flex items-center gap-1.5">
@@ -231,18 +399,15 @@
       <!-- TAB 4: RIWAYAT TRANSAKSI -->
       <section id="tab-riwayat" class="tab-panel hidden space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="font-bold text-base text-slate-800">Riwayat Transaksi</h2>
-          <select id="filter-history-type" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs">
-            <option value="">Semua Jenis</option>
-            <option value="piutang_bayar">Bayar Piutang</option>
-            <option value="piutang_tambah">Tambah Piutang</option>
-            <option value="pulsa_tunai">Pulsa Tunai</option>
-            <option value="ambil_untung">Ambil Untung</option>
-            <option value="saya_ambil">Ambil Tabungan / Bayar Hutang</option>
-            <option value="saya_tambah">Setor Tabungan / Tambah Hutang</option>
-            <option value="mutasi">Mutasi Saldo</option>
-            <option value="modal">Atur Modal</option>
-          </select>
+          <h2 id="riwayat-title" class="font-bold text-base text-slate-800">Riwayat Transaksi</h2>
+          <div class="flex items-center gap-1.5">
+            <select id="filter-history-role" class="admin-only px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-xs">
+              <option value="">Semua Peran</option>
+              <option value="admin">Admin</option>
+              <option value="kasir">Kasir</option>
+            </select>
+            <select id="filter-history-type" class="px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-xs"></select>
+          </div>
         </div>
         <input id="search-riwayat" type="search" placeholder="Cari nama atau keterangan..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm" />
         <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
@@ -256,9 +421,187 @@
     <nav id="bottom-nav" class="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 flex justify-around pt-2 z-40 text-[11px] font-medium text-slate-500 shadow-[0_-2px_10px_rgba(0,0,0,0.06)]">
       <button data-tab="home" class="nav-btn flex flex-col items-center gap-0.5 text-teal-700"><i class="fa-solid fa-house text-base"></i>Ringkasan</button>
       <button data-tab="piutang" class="nav-btn flex flex-col items-center gap-0.5"><i class="fa-solid fa-hand-holding-dollar text-base"></i>Piutang</button>
-      <button data-tab="saya" class="nav-btn flex flex-col items-center gap-0.5"><i class="fa-solid fa-piggy-bank text-base"></i>Tabungan/Hutang</button>
+      <button data-tab="saya" id="nav-btn-saya" class="nav-btn admin-only flex flex-col items-center gap-0.5"><i class="fa-solid fa-piggy-bank text-base"></i>Tabungan/Hutang</button>
       <button data-tab="riwayat" class="nav-btn flex flex-col items-center gap-0.5"><i class="fa-solid fa-clock-rotate-left text-base"></i>Riwayat</button>
     </nav>
+  </div>
+
+  <!-- ==================== MODAL INPUT PIN ADMIN ==================== -->
+  <div id="pin-modal" class="fixed inset-0 z-[60] bg-slate-900/75 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white w-full max-w-xs rounded-2xl shadow-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-teal-700 text-white flex items-center justify-center">
+            <i class="fa-solid fa-shield-halved text-sm"></i>
+          </div>
+          <h3 class="font-bold text-base text-slate-800">Masukkan PIN Admin</h3>
+        </div>
+        <button onclick="closeModal('pin-modal')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form id="pin-verify-form" class="space-y-3">
+        <div class="relative">
+          <input id="pin-verify-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off"
+            placeholder="4–8 digit angka"
+            class="w-full px-3.5 py-3 pr-10 rounded-xl border border-slate-300 text-center text-xl font-bold tracking-[0.35em] focus:outline-none focus:ring-2 focus:ring-teal-600" />
+          <button type="button" onclick="togglePassVis('pin-verify-input', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700">
+            <i class="fa-solid fa-eye"></i>
+          </button>
+        </div>
+        <p id="pin-verify-err" class="text-xs text-rose-600 text-center hidden"></p>
+        <p id="pin-verify-wait" class="text-[11px] text-amber-700 text-center hidden">Menunggu sinkronisasi PIN dari Cloud...</p>
+        <button id="pin-verify-btn" type="submit" class="w-full bg-teal-700 hover:bg-teal-800 text-white font-bold py-2.5 rounded-xl text-sm">
+          Buka Mode Admin
+        </button>
+      </form>
+      <div class="text-center pt-1 border-t border-slate-100">
+        <button type="button" onclick="openForgotPinView()" class="text-[11px] text-teal-700 font-semibold hover:underline">
+          Lupa PIN Admin? Reset via Kata Sandi Firebase
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL LUPA PIN ADMIN (RE-AUTH FIREBASE) ==================== -->
+  <div id="forgot-pin-modal" class="fixed inset-0 z-[60] bg-slate-900/75 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base text-slate-800"><i class="fa-solid fa-unlock-keyhole text-teal-700 mr-1.5"></i>Reset PIN Admin</h3>
+        <button onclick="closeModal('forgot-pin-modal')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <p class="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+        Masukkan <strong>Kata Sandi akun Firebase</strong> (<span id="fp-email" class="font-semibold"></span>) untuk membuktikan Anda pemilik toko, lalu buat PIN Admin baru.
+      </p>
+      <form id="forgot-pin-form" class="space-y-3 text-sm">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Kata Sandi Akun Firebase</label>
+          <input id="fp-fb-pass" type="password" required placeholder="••••••••" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">PIN Baru (4–8 angka)</label>
+            <input id="fp-new-pin" type="password" inputmode="numeric" maxlength="8" required placeholder="••••••" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold tracking-widest" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Ulangi PIN Baru</label>
+            <input id="fp-confirm-pin" type="password" inputmode="numeric" maxlength="8" required placeholder="••••••" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold tracking-widest" />
+          </div>
+        </div>
+        <p id="fp-error" class="text-xs text-rose-600 hidden"></p>
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="closeModal('forgot-pin-modal')" class="flex-1 bg-slate-100 text-slate-700 font-semibold py-2.5 rounded-xl">Batal</button>
+          <button id="fp-submit-btn" type="submit" class="flex-1 bg-teal-700 hover:bg-teal-800 text-white font-semibold py-2.5 rounded-xl">Reset PIN</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL PENGATURAN ADMIN (EDIT PIN & IZIN KASIR) ==================== -->
+  <div id="admin-settings-modal" class="fixed inset-0 z-50 bg-slate-900/65 hidden items-end sm:items-center justify-center sm:p-4 no-print">
+    <div class="bg-white w-full sm:max-w-md max-h-[90vh] flex flex-col rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <h3 class="font-bold text-base text-slate-800"><i class="fa-solid fa-sliders text-teal-700 mr-1.5"></i>Pengaturan Admin &amp; Kasir</h3>
+        <button onclick="closeModal('admin-settings-modal')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <!-- Mini Tabs -->
+      <div class="flex border-b border-slate-200 text-xs font-bold bg-white">
+        <button type="button" data-stab="pin" onclick="switchSettingsTab('pin')" class="stab-btn flex-1 py-2.5 border-b-2 border-teal-700 text-teal-700">
+          <i class="fa-solid fa-key mr-1"></i> Edit PIN Admin
+        </button>
+        <button type="button" data-stab="perms" onclick="switchSettingsTab('perms')" class="stab-btn flex-1 py-2.5 border-b-2 border-transparent text-slate-500">
+          <i class="fa-solid fa-user-check mr-1"></i> Izin Kasir
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto flex-1 space-y-4">
+        <!-- Panel Edit PIN -->
+        <form id="edit-pin-form" class="stab-panel space-y-3 text-sm" data-panel="pin">
+          <p id="pin-status-info" class="text-xs bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-slate-700"></p>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">PIN Admin Lama</label>
+            <div class="relative">
+              <input id="ep-old" type="password" inputmode="numeric" maxlength="8" required placeholder="Masukkan PIN saat ini"
+                class="w-full px-3 py-2 pr-10 rounded-xl border border-slate-300 font-bold tracking-widest" />
+              <button type="button" onclick="togglePassVis('ep-old', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"><i class="fa-solid fa-eye"></i></button>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">PIN Admin Baru (4–8 angka)</label>
+            <div class="relative">
+              <input id="ep-new" type="password" inputmode="numeric" maxlength="8" required placeholder="Contoh: 6 digit angka"
+                class="w-full px-3 py-2 pr-10 rounded-xl border border-slate-300 font-bold tracking-widest" />
+              <button type="button" onclick="togglePassVis('ep-new', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"><i class="fa-solid fa-eye"></i></button>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Konfirmasi PIN Admin Baru</label>
+            <div class="relative">
+              <input id="ep-confirm" type="password" inputmode="numeric" maxlength="8" required placeholder="Ulangi PIN baru"
+                class="w-full px-3 py-2 pr-10 rounded-xl border border-slate-300 font-bold tracking-widest" />
+              <button type="button" onclick="togglePassVis('ep-confirm', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"><i class="fa-solid fa-eye"></i></button>
+            </div>
+          </div>
+          <p id="ep-error" class="text-xs text-rose-600 hidden"></p>
+          <button id="ep-submit-btn" type="submit" class="w-full bg-indigo-700 hover:bg-indigo-800 text-white font-bold py-2.5 rounded-xl">
+            <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan PIN Baru ke Cloud
+          </button>
+          <p class="text-[11px] text-slate-500">Catatan keamanan: PIN ini mengunci tampilan Mode Admin di aplikasi. Karena semua data tetap menggunakan 1 akun Firebase di browser, jangan bagikan email/kata sandi Firebase kepada kasir.</p>
+        </form>
+
+        <!-- Panel Izin Kasir -->
+        <form id="kasir-perms-form" class="stab-panel hidden space-y-3 text-xs" data-panel="perms">
+          <p class="text-slate-600">Pilih fitur operasional tambahan yang <strong>diizinkan</strong> untuk Mode Kasir (tersimpan ke Cloud):</p>
+
+          <label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer">
+            <input id="perm-tambah-piutang" type="checkbox" class="mt-0.5 rounded text-teal-700" />
+            <span>
+              <span class="font-bold text-slate-800 block">Boleh Catat "+ Hutang" (Tambah Piutang)</span>
+              <span class="text-[11px] text-slate-500">Kasir dapat menambah tagihan pada pelanggan piutang yang sudah terdaftar. Matikan jika semua kasbon wajib izin Admin.</span>
+            </span>
+          </label>
+
+          <label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer">
+            <input id="perm-kontak-baru" type="checkbox" class="mt-0.5 rounded text-teal-700" />
+            <span>
+              <span class="font-bold text-slate-800 block">Boleh Tambah Pelanggan Piutang Baru</span>
+              <span class="text-[11px] text-slate-500">Kasir hanya bisa menambahkan nama &amp; no HP dengan saldo awal Rp 0 (tidak bisa tambah pos Tabungan).</span>
+            </span>
+          </label>
+
+          <label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer">
+            <input id="perm-mutasi" type="checkbox" class="mt-0.5 rounded text-teal-700" />
+            <span>
+              <span class="font-bold text-slate-800 block">Boleh Mutasi Saldo Antar Dompet</span>
+              <span class="text-[11px] text-slate-500">Contoh: top up Agen Pulsa dari BCA/Tunai. Disarankan mati kecuali kasir dipercaya mengurus transfer.</span>
+            </span>
+          </label>
+
+          <label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer">
+            <input id="perm-see-wallets" type="checkbox" class="mt-0.5 rounded text-teal-700" />
+            <span>
+              <span class="font-bold text-slate-800 block">Boleh Melihat Saldo 4 Tempat Modal</span>
+              <span class="text-[11px] text-slate-500">Menampilkan saldo Tunai, DANA, BCA, dan Agen Pulsa di Beranda kasir (tanpa tombol Atur Saldo).</span>
+            </span>
+          </label>
+
+          <label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer">
+            <input id="perm-see-all-hist" type="checkbox" class="mt-0.5 rounded text-teal-700" />
+            <span>
+              <span class="font-bold text-slate-800 block">Boleh Lihat Riwayat Hari Sebelumnya</span>
+              <span class="text-[11px] text-slate-500">Jika mati (disarankan), kasir hanya melihat riwayat transaksi operasional hari ini.</span>
+            </span>
+          </label>
+
+          <div class="bg-rose-50 border border-rose-200 rounded-xl p-3 text-[11px] text-rose-800 space-y-1">
+            <p class="font-bold"><i class="fa-solid fa-ban mr-1"></i>Selalu Terkunci (Khusus Admin):</p>
+            <p>Total Untung &amp; Ambil Untung, Tabungan/Utang Saya, Atur Saldo manual, Batalkan/Hapus Riwayat, Ubah Tanggal transaksi, Backup/Restore/Reset, Keluar Akun, dan Edit PIN/Izin.</p>
+          </div>
+
+          <button type="submit" class="w-full bg-teal-700 hover:bg-teal-800 text-white font-bold py-2.5 rounded-xl text-sm">
+            Simpan Izin Kasir ke Cloud
+          </button>
+        </form>
+      </div>
+    </div>
   </div>
 
   <!-- ==================== MODAL RINCIAN PER ORANG + CETAK STRUK PDF / WA ==================== -->
@@ -289,7 +632,7 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL AMBIL KEUNTUNGAN ==================== -->
+  <!-- ==================== MODAL AMBIL KEUNTUNGAN (ADMIN ONLY) ==================== -->
   <div id="untung-modal" class="fixed inset-0 z-50 bg-slate-900/60 hidden items-end sm:items-center justify-center sm:p-4 no-print">
     <div class="bg-white w-full sm:max-w-sm rounded-t-2xl sm:rounded-2xl shadow-2xl p-5 space-y-3">
       <div class="flex items-center justify-between">
@@ -342,7 +685,7 @@
         <input id="act-id" type="hidden" />
         <input id="act-mode" type="hidden" />
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal</label>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal <span id="act-date-lock" class="text-[10px] text-amber-700 font-normal hidden">(otomatis hari ini untuk kasir)</span></label>
           <input id="act-date" type="date" required class="w-full px-3 py-2 rounded-xl border border-slate-300" />
         </div>
         <div>
@@ -361,7 +704,7 @@
             <option value="DANA">DANA</option>
             <option value="BCA">BCA / myBCA</option>
             <option value="Agen Pulsa">Agen Pulsa</option>
-            <option value="Tanpa Kas">Tidak mengubah modal (catatan saja)</option>
+            <option value="Tanpa Kas" id="act-opt-tanpakas">Tidak mengubah modal (catatan saja)</option>
           </select>
         </div>
         <div>
@@ -385,7 +728,7 @@
       </div>
       <form id="pulsa-form" class="space-y-3 text-sm">
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal</label>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal <span id="pt-date-lock" class="text-[10px] text-amber-700 font-normal hidden">(otomatis hari ini untuk kasir)</span></label>
           <input id="pt-date" type="date" required class="w-full px-3 py-2 rounded-xl border border-slate-300" />
         </div>
         <div class="grid grid-cols-2 gap-2">
@@ -471,7 +814,7 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL ATUR SALDO 4 MODAL ==================== -->
+  <!-- ==================== MODAL ATUR SALDO 4 MODAL (ADMIN ONLY) ==================== -->
   <div id="wallet-modal" class="fixed inset-0 z-50 bg-slate-900/60 hidden items-end sm:items-center justify-center sm:p-4 no-print">
     <div class="bg-white w-full sm:max-w-sm rounded-t-2xl sm:rounded-2xl shadow-2xl p-5 space-y-3">
       <div class="flex items-center justify-between">
@@ -507,11 +850,11 @@
   <div id="new-modal" class="fixed inset-0 z-50 bg-slate-900/60 hidden items-end sm:items-center justify-center sm:p-4 no-print">
     <div class="bg-white w-full sm:max-w-sm rounded-t-2xl sm:rounded-2xl shadow-2xl p-5 space-y-3">
       <div class="flex items-center justify-between">
-        <h3 class="font-bold text-base text-slate-800">Tambah Nama / Pos Baru</h3>
+        <h3 id="new-modal-title" class="font-bold text-base text-slate-800">Tambah Nama / Pos Baru</h3>
         <button onclick="closeModal('new-modal')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
       <form id="new-form" class="space-y-3 text-sm">
-        <div>
+        <div id="new-kind-wrap">
           <label class="block text-xs font-semibold text-slate-600 mb-1">Jenis</label>
           <select id="new-kind" class="w-full px-3 py-2 rounded-xl border border-slate-300">
             <option value="piutang">Utang Pelanggan (Orang berhutang ke saya)</option>
@@ -526,11 +869,11 @@
           <label class="block text-xs font-semibold text-slate-600 mb-1">No. HP / WA (Opsional)</label>
           <input id="new-phone" type="tel" placeholder="0812..." class="w-full px-3 py-2 rounded-xl border border-slate-300" />
         </div>
-        <div>
+        <div id="new-balance-wrap">
           <label class="block text-xs font-semibold text-slate-600 mb-1">Saldo Awal (Rp)</label>
           <input id="new-balance" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" />
         </div>
-        <div>
+        <div id="new-wallet-wrap">
           <label class="block text-xs font-semibold text-slate-600 mb-1">Pengaruh ke Modal (jika Saldo Awal &gt; 0)</label>
           <select id="new-wallet" class="w-full px-3 py-2 rounded-xl border border-slate-300">
             <option value="Tanpa Kas">Saldo awal saja (tidak ubah modal)</option>
@@ -540,6 +883,9 @@
             <option value="Agen Pulsa">Agen Pulsa</option>
           </select>
         </div>
+        <p id="new-kasir-note" class="hidden text-[11px] bg-amber-50 border border-amber-200 rounded-xl p-2 text-amber-800">
+          Mode Kasir menambahkan kontak <strong>Piutang Pelanggan</strong> baru dengan saldo awal Rp 0. Gunakan tombol <strong>+ Hutang</strong> setelah dibuat bila diizinkan Admin.
+        </p>
         <div class="flex gap-2 pt-1">
           <button type="button" onclick="closeModal('new-modal')" class="flex-1 bg-slate-100 text-slate-700 font-semibold py-2.5 rounded-xl">Batal</button>
           <button type="submit" class="flex-1 bg-teal-700 text-white font-semibold py-2.5 rounded-xl">Tambah</button>
@@ -613,14 +959,101 @@
       { id: "cb-p-146", kind: "piutang", no: 146, name: "Atep Peng", phone: "085863797483", balance: 204000 }
     ];
 
+    // Pure-JS SHA-256 (bekerja di HTTPS, localhost, maupun file:// lokal)
+    function sha256Hex(str) {
+      function rrot(n, x) { return (x >>> n) | (x << (32 - n)); }
+      const K = [
+        0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+        0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+        0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+        0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+        0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+        0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+        0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+        0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+      ];
+      let H = [
+        0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19
+      ];
+      const utf8 = unescape(encodeURIComponent(String(str)));
+      const bytes = [];
+      for (let i = 0; i < utf8.length; i++) bytes.push(utf8.charCodeAt(i));
+      const bitLen = bytes.length * 8;
+      bytes.push(0x80);
+      while ((bytes.length % 64) !== 56) bytes.push(0);
+      const hi = Math.floor(bitLen / 0x100000000);
+      const lo = bitLen >>> 0;
+      bytes.push((hi >>> 24) & 255, (hi >>> 16) & 255, (hi >>> 8) & 255, hi & 255);
+      bytes.push((lo >>> 24) & 255, (lo >>> 16) & 255, (lo >>> 8) & 255, lo & 255);
+      const W = new Array(64);
+      for (let i = 0; i < bytes.length; i += 64) {
+        for (let t = 0; t < 16; t++) {
+          W[t] = (bytes[i + t*4] << 24) | (bytes[i + t*4 + 1] << 16) | (bytes[i + t*4 + 2] << 8) | bytes[i + t*4 + 3];
+        }
+        for (let t = 16; t < 64; t++) {
+          const s0 = rrot(7, W[t-15]) ^ rrot(18, W[t-15]) ^ (W[t-15] >>> 3);
+          const s1 = rrot(17, W[t-2]) ^ rrot(19, W[t-2]) ^ (W[t-2] >>> 10);
+          W[t] = (W[t-16] + s0 + W[t-7] + s1) | 0;
+        }
+        let [a,b,c,d,e,f,g,h] = H;
+        for (let t = 0; t < 64; t++) {
+          const S1 = rrot(6, e) ^ rrot(11, e) ^ rrot(25, e);
+          const ch = (e & f) ^ (~e & g);
+          const T1 = (h + S1 + ch + K[t] + W[t]) | 0;
+          const S0 = rrot(2, a) ^ rrot(13, a) ^ rrot(22, a);
+          const maj = (a & b) ^ (a & c) ^ (b & c);
+          const T2 = (S0 + maj) | 0;
+          h = g; g = f; f = e; e = (d + T1) | 0; d = c; c = b; b = a; a = (T1 + T2) | 0;
+        }
+        H = [(H[0]+a)|0,(H[1]+b)|0,(H[2]+c)|0,(H[3]+d)|0,(H[4]+e)|0,(H[5]+f)|0,(H[6]+g)|0,(H[7]+h)|0];
+      }
+      return H.map(x => (x >>> 0).toString(16).padStart(8, "0")).join("");
+    }
+
+    const PIN_SALT = "AniRdfDigital_v2_pin_salt::";
+    const hashPin = pin => sha256Hex(PIN_SALT + String(pin).trim());
+    // Hash bawaan untuk PIN awal "123456" (segera ganti setelah masuk Mode Admin!)
+    const DEFAULT_PIN_HASH = hashPin("123456");
+
+    const DEFAULT_KASIR_PERMS = {
+      allowTambahPiutang: true,
+      allowKontakBaruPiutang: true,
+      allowMutasi: false,
+      allowSeeWallets: false,
+      allowSeeAllHistory: false
+    };
+
+    const SESSION_ROLE_KEY = "anirdf_session_role";
+    const SESSION_KASIR_NAME_KEY = "anirdf_session_kasir_name";
+
     let state = {
       wallets: { Tunai: 0, DANA: 0, BCA: 0, "Agen Pulsa": 0 },
       accounts: JSON.parse(JSON.stringify(INITIAL_ACCOUNTS)),
-      history: []
+      history: [],
+      adminPinHash: DEFAULT_PIN_HASH,
+      pinIsDefault: true,
+      pinUpdatedAt: null,
+      kasirPerms: { ...DEFAULT_KASIR_PERMS }
     };
+
+    let metaLoaded = false;
+    let currentRole = null; // null | "kasir" | "admin"
+    let currentKasirName = sessionStorage.getItem(SESSION_KASIR_NAME_KEY) || "Kasir";
     let activeDetailAccId = null;
     let unsubMeta = null;
     let unsubHist = null;
+    let pinFailCount = 0;
+    let pinLockUntil = 0;
+    let pinLockTimer = null;
+    let toastTimer = null;
+
+    const isAdmin = () => currentRole === "admin";
+    const isKasir = () => currentRole === "kasir";
+    const canKasir = perm => isAdmin() || Boolean(state.kasirPerms && state.kasirPerms[perm]);
+    const actorMeta = () => ({
+      actorRole: isAdmin() ? "admin" : "kasir",
+      actorName: isAdmin() ? "Admin" : (currentKasirName || "Kasir")
+    });
 
     const fmtRp = n => "Rp " + Number(n || 0).toLocaleString("id-ID");
     const esc = s => String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
@@ -634,6 +1067,30 @@
       return n;
     };
     const setSyncText = txt => { const el = document.getElementById("sync-status"); if (el) el.textContent = txt; };
+
+    function showToast(msg, kind = "ok") {
+      const box = document.getElementById("toast-box");
+      const inner = document.getElementById("toast-inner");
+      const bg = kind === "err" ? "bg-rose-700" : kind === "warn" ? "bg-amber-600" : "bg-teal-800";
+      const icon = kind === "err" ? "fa-circle-xmark" : kind === "warn" ? "fa-triangle-exclamation" : "fa-circle-check";
+      inner.className = `px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold text-white flex items-center gap-2 ${bg}`;
+      inner.innerHTML = `<i class="fa-solid ${icon}"></i><span>${esc(msg)}</span>`;
+      box.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add("hidden"), 2800);
+    }
+
+    function denyAdminOnly(msg = "Akses ditolak: fitur ini khusus Admin (PIN diperlukan).") {
+      showToast(msg, "err");
+      return false;
+    }
+
+    function togglePassVis(inputId, btn) {
+      const el = document.getElementById(inputId);
+      const isPass = el.type === "password";
+      el.type = isPass ? "text" : "password";
+      btn.innerHTML = isPass ? '<i class="fa-solid fa-eye-slash"></i>' : '<i class="fa-solid fa-eye"></i>';
+    }
 
     function getTotalAvailableProfit() {
       let total = 0;
@@ -655,15 +1112,28 @@
     window.addEventListener("offline", updateConnBadge);
     updateConnBadge();
 
-    // ==================== AUTH ====================
+    // ==================== AUTH FIREBASE ====================
     auth.onAuthStateChanged(user => {
       if (user) {
         document.getElementById("auth-screen").classList.add("hidden");
-        document.getElementById("app-shell").classList.remove("hidden");
         document.getElementById("user-email-label").textContent = user.email;
+        document.getElementById("role-user-email").textContent = user.email;
+        document.getElementById("fp-email").textContent = user.email;
         startCloudSync();
+
+        const savedRole = sessionStorage.getItem(SESSION_ROLE_KEY);
+        if (savedRole === "admin" || savedRole === "kasir") {
+          setActiveRole(savedRole);
+        } else {
+          showRoleScreen();
+        }
       } else {
+        currentRole = null;
+        metaLoaded = false;
+        sessionStorage.removeItem(SESSION_ROLE_KEY);
         document.getElementById("auth-screen").classList.remove("hidden");
+        document.getElementById("role-screen").classList.add("hidden");
+        document.getElementById("role-screen").classList.remove("flex");
         document.getElementById("app-shell").classList.add("hidden");
         if (unsubMeta) { unsubMeta(); unsubMeta = null; }
         if (unsubHist) { unsubHist(); unsubHist = null; }
@@ -701,9 +1171,357 @@
       } catch (err) { errEl.textContent = err.message; errEl.classList.remove("hidden"); }
     }
 
-    function logout() {
-      if (confirm("Keluar dari akun Firebase?")) auth.signOut();
+    function logoutFirebase() {
+      if (currentRole === "kasir") return denyAdminOnly("Hanya Admin yang dapat keluar dari akun Firebase.");
+      if (confirm("Keluar dari akun Firebase? Untuk masuk kembali diperlukan email & kata sandi.")) {
+        sessionStorage.removeItem(SESSION_ROLE_KEY);
+        auth.signOut();
+      }
     }
+
+    // ==================== MANAJEMEN ROLE (ADMIN / KASIR) ====================
+    function showRoleScreen() {
+      document.getElementById("app-shell").classList.add("hidden");
+      const rs = document.getElementById("role-screen");
+      document.getElementById("role-kasir-name").value = currentKasirName === "Kasir" ? "" : currentKasirName;
+      rs.classList.remove("hidden");
+      rs.classList.add("flex");
+    }
+
+    function setActiveRole(role) {
+      currentRole = role;
+      sessionStorage.setItem(SESSION_ROLE_KEY, role);
+      const rs = document.getElementById("role-screen");
+      rs.classList.add("hidden");
+      rs.classList.remove("flex");
+      document.getElementById("app-shell").classList.remove("hidden");
+      applyRoleUI();
+      switchTab("home");
+      render();
+    }
+
+    function enterKasirMode() {
+      const rawName = document.getElementById("role-kasir-name").value.trim();
+      currentKasirName = rawName || "Kasir";
+      sessionStorage.setItem(SESSION_KASIR_NAME_KEY, currentKasirName);
+      setActiveRole("kasir");
+      showToast(`Masuk sebagai ${currentKasirName} (Mode Kasir)`);
+    }
+
+    function lockToKasirMode() {
+      if (!isAdmin()) return;
+      if (!confirm("Kunci aplikasi ke Mode Kasir? Untuk kembali ke Admin akan diminta PIN.")) return;
+      if (!currentKasirName) currentKasirName = "Kasir";
+      closeModal("admin-settings-modal");
+      setActiveRole("kasir");
+      showToast("Aplikasi dikunci ke Mode Kasir", "warn");
+    }
+
+    function changeKasirName() {
+      const next = prompt("Masukkan nama kasir yang bertugas:", currentKasirName === "Kasir" ? "" : currentKasirName);
+      if (next === null) return;
+      currentKasirName = next.trim() || "Kasir";
+      sessionStorage.setItem(SESSION_KASIR_NAME_KEY, currentKasirName);
+      applyRoleUI();
+      showToast(`Nama kasir diubah ke: ${currentKasirName}`);
+    }
+
+    function applyRoleUI() {
+      const admin = isAdmin();
+      document.querySelectorAll(".admin-only").forEach(el => {
+        el.classList.toggle("hidden", !admin);
+      });
+      document.querySelectorAll(".kasir-only").forEach(el => {
+        el.classList.toggle("hidden", admin);
+      });
+
+      const badge = document.getElementById("role-badge");
+      const header = document.getElementById("app-header");
+      if (admin) {
+        badge.textContent = "ADMIN";
+        badge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500 text-white shrink-0";
+        header.className = "bg-teal-900 text-white px-4 py-3 sticky top-0 z-30 shadow";
+        document.getElementById("btn-header-new").classList.remove("hidden");
+        document.getElementById("wallets-section").classList.remove("hidden");
+        document.getElementById("btn-open-mutasi").classList.remove("hidden");
+        document.getElementById("summary-cards-grid").className = "grid grid-cols-2 gap-3";
+        document.getElementById("home-recent-title").textContent = "Riwayat Terbaru";
+        document.getElementById("riwayat-title").textContent = "Riwayat Transaksi";
+        document.getElementById("default-pin-banner").classList.toggle("hidden", !state.pinIsDefault);
+      } else {
+        badge.textContent = currentKasirName === "Kasir" ? "KASIR" : `KASIR: ${currentKasirName.toUpperCase()}`;
+        badge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500 text-white shrink-0 max-w-[130px] truncate";
+        header.className = "bg-slate-800 text-white px-4 py-3 sticky top-0 z-30 shadow";
+        document.getElementById("kasir-display-name").textContent = currentKasirName;
+        document.getElementById("kasir-today-label").textContent = todayStr();
+        document.getElementById("btn-header-new").classList.toggle("hidden", !canKasir("allowKontakBaruPiutang"));
+        document.getElementById("ks-btn-new").classList.toggle("hidden", !canKasir("allowKontakBaruPiutang"));
+        document.getElementById("ks-btn-mutasi").classList.toggle("hidden", !canKasir("allowMutasi"));
+        document.getElementById("ks-utang-wrap").classList.toggle("hidden", !canKasir("allowTambahPiutang"));
+        document.getElementById("wallets-section").classList.toggle("hidden", !canKasir("allowSeeWallets"));
+        document.getElementById("btn-open-mutasi").classList.toggle("hidden", !canKasir("allowMutasi"));
+        document.getElementById("summary-cards-grid").className = "grid grid-cols-1 gap-3";
+        document.getElementById("home-recent-title").textContent = "Transaksi Hari Ini";
+        document.getElementById("riwayat-title").textContent = canKasir("allowSeeAllHistory") ? "Riwayat Operasional" : "Riwayat Hari Ini";
+        document.getElementById("default-pin-banner").classList.add("hidden");
+
+        // Pastikan tab 'saya' tertutup jika tadinya terbuka
+        if (!document.getElementById("tab-saya").classList.contains("hidden")) {
+          switchTab("home");
+        }
+      }
+
+      // Isi opsi dropdown jenis riwayat sesuai role
+      const sel = document.getElementById("filter-history-type");
+      const prevVal = sel.value;
+      const opts = admin
+        ? [
+            ["", "Semua Jenis"],
+            ["piutang_bayar", "Bayar Piutang"],
+            ["piutang_tambah", "Tambah Piutang"],
+            ["pulsa_tunai", "Pulsa Tunai"],
+            ["ambil_untung", "Ambil Untung"],
+            ["saya_ambil", "Ambil Tabungan / Bayar Hutang"],
+            ["saya_tambah", "Setor Tabungan / Tambah Hutang"],
+            ["mutasi", "Mutasi Saldo"],
+            ["modal", "Atur Modal"]
+          ]
+        : [
+            ["", "Semua Jenis"],
+            ["piutang_bayar", "Bayar Piutang"],
+            ["piutang_tambah", "Tambah Piutang"],
+            ["pulsa_tunai", "Pulsa Tunai"],
+            ...(canKasir("allowMutasi") ? [["mutasi", "Mutasi Saldo"]] : [])
+          ];
+      sel.innerHTML = opts.map(([v, l]) => `<option value="${v}">${l}</option>`).join("");
+      if (opts.some(([v]) => v === prevVal)) sel.value = prevVal;
+    }
+
+    // ==================== VERIFIKASI & RESET PIN ADMIN ====================
+    function updatePinLockUI() {
+      const btn = document.getElementById("pin-verify-btn");
+      const err = document.getElementById("pin-verify-err");
+      const waitEl = document.getElementById("pin-verify-wait");
+      waitEl.classList.toggle("hidden", metaLoaded);
+      const now = Date.now();
+      if (now < pinLockUntil) {
+        const secs = Math.ceil((pinLockUntil - now) / 1000);
+        btn.disabled = true;
+        err.textContent = `Terlalu banyak percobaan salah. Coba lagi dalam ${secs} detik.`;
+        err.classList.remove("hidden");
+        if (!pinLockTimer) {
+          pinLockTimer = setInterval(() => {
+            if (Date.now() >= pinLockUntil) {
+              clearInterval(pinLockTimer);
+              pinLockTimer = null;
+              pinFailCount = 0;
+              err.classList.add("hidden");
+              btn.disabled = !metaLoaded;
+            } else {
+              updatePinLockUI();
+            }
+          }, 500);
+        }
+      } else {
+        btn.disabled = !metaLoaded;
+      }
+    }
+
+    function openAdminPinModal() {
+      document.getElementById("pin-verify-input").value = "";
+      document.getElementById("pin-verify-input").type = "password";
+      document.getElementById("pin-verify-err").classList.add("hidden");
+      updatePinLockUI();
+      openModal("pin-modal");
+      setTimeout(() => document.getElementById("pin-verify-input").focus(), 100);
+    }
+
+    document.getElementById("pin-verify-form").addEventListener("submit", e => {
+      e.preventDefault();
+      if (!metaLoaded) return;
+      if (Date.now() < pinLockUntil) { updatePinLockUI(); return; }
+
+      const pin = document.getElementById("pin-verify-input").value.trim();
+      const errEl = document.getElementById("pin-verify-err");
+      if (!/^\d{4,8}$/.test(pin)) {
+        errEl.textContent = "PIN harus berupa 4–8 digit angka.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      if (hashPin(pin) === state.adminPinHash) {
+        pinFailCount = 0;
+        pinLockUntil = 0;
+        closeModal("pin-modal");
+        setActiveRole("admin");
+        if (state.pinIsDefault) {
+          showToast("Masuk Admin. Segera ganti PIN default!", "warn");
+        } else {
+          showToast("Mode Admin aktif");
+        }
+      } else {
+        pinFailCount++;
+        document.getElementById("pin-verify-input").value = "";
+        if (pinFailCount >= 5) {
+          pinLockUntil = Date.now() + 30000;
+          updatePinLockUI();
+        } else {
+          errEl.textContent = `PIN salah (${pinFailCount}/5 percobaan).`;
+          errEl.classList.remove("hidden");
+        }
+      }
+    });
+
+    function openForgotPinView() {
+      closeModal("pin-modal");
+      document.getElementById("forgot-pin-form").reset();
+      document.getElementById("fp-error").classList.add("hidden");
+      openModal("forgot-pin-modal");
+    }
+
+    document.getElementById("forgot-pin-form").addEventListener("submit", async e => {
+      e.preventDefault();
+      const fbPass = document.getElementById("fp-fb-pass").value;
+      const newPin = document.getElementById("fp-new-pin").value.trim();
+      const confPin = document.getElementById("fp-confirm-pin").value.trim();
+      const errEl = document.getElementById("fp-error");
+      const btn = document.getElementById("fp-submit-btn");
+      errEl.classList.add("hidden");
+
+      if (!/^\d{4,8}$/.test(newPin)) {
+        errEl.textContent = "PIN baru harus 4–8 digit angka.";
+        errEl.classList.remove("hidden"); return;
+      }
+      if (newPin !== confPin) {
+        errEl.textContent = "Konfirmasi PIN baru tidak cocok.";
+        errEl.classList.remove("hidden"); return;
+      }
+
+      const user = auth.currentUser;
+      if (!user) return;
+      btn.disabled = true; btn.textContent = "Memverifikasi...";
+      try {
+        const cred = firebase.auth.EmailAuthProvider.credential(user.email, fbPass);
+        await user.reauthenticateWithCredential(cred);
+        await META_REF.set({
+          adminPinHash: hashPin(newPin),
+          pinIsDefault: false,
+          pinUpdatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+        pinFailCount = 0;
+        pinLockUntil = 0;
+        closeModal("forgot-pin-modal");
+        setActiveRole("admin");
+        showToast("PIN Admin berhasil direset & disimpan ke Cloud!");
+      } catch (err) {
+        errEl.textContent = "Verifikasi gagal: kata sandi akun Firebase salah.";
+        errEl.classList.remove("hidden");
+      } finally {
+        btn.disabled = false; btn.textContent = "Reset PIN";
+      }
+    });
+
+    // ==================== PENGATURAN ADMIN (EDIT PIN & IZIN KASIR) ====================
+    function switchSettingsTab(tab) {
+      document.querySelectorAll(".stab-panel").forEach(p => p.classList.toggle("hidden", p.dataset.panel !== tab));
+      document.querySelectorAll(".stab-btn").forEach(b => {
+        const active = b.dataset.stab === tab;
+        b.classList.toggle("border-teal-700", active);
+        b.classList.toggle("text-teal-700", active);
+        b.classList.toggle("border-transparent", !active);
+        b.classList.toggle("text-slate-500", !active);
+      });
+    }
+
+    function openAdminSettingsModal(tab = "pin") {
+      if (!isAdmin()) return denyAdminOnly();
+      document.getElementById("edit-pin-form").reset();
+      document.getElementById("ep-error").classList.add("hidden");
+      const infoEl = document.getElementById("pin-status-info");
+      if (state.pinIsDefault) {
+        infoEl.className = "text-xs bg-amber-50 border border-amber-300 rounded-xl p-2.5 text-amber-900";
+        infoEl.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1"></i>Status: <strong>Masih PIN bawaan (default)</strong>. Segera ganti dengan PIN pribadi 4–8 angka.`;
+      } else {
+        infoEl.className = "text-xs bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 text-emerald-900";
+        infoEl.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i>Status: <strong>PIN kustom aktif</strong> &amp; tersimpan aman (hash SHA-256) di Cloud.`;
+      }
+
+      document.getElementById("perm-tambah-piutang").checked = Boolean(state.kasirPerms.allowTambahPiutang);
+      document.getElementById("perm-kontak-baru").checked = Boolean(state.kasirPerms.allowKontakBaruPiutang);
+      document.getElementById("perm-mutasi").checked = Boolean(state.kasirPerms.allowMutasi);
+      document.getElementById("perm-see-wallets").checked = Boolean(state.kasirPerms.allowSeeWallets);
+      document.getElementById("perm-see-all-hist").checked = Boolean(state.kasirPerms.allowSeeAllHistory);
+
+      switchSettingsTab(tab);
+      openModal("admin-settings-modal");
+    }
+
+    document.getElementById("edit-pin-form").addEventListener("submit", async e => {
+      e.preventDefault();
+      if (!isAdmin()) return denyAdminOnly();
+      const oldPin = document.getElementById("ep-old").value.trim();
+      const newPin = document.getElementById("ep-new").value.trim();
+      const confPin = document.getElementById("ep-confirm").value.trim();
+      const errEl = document.getElementById("ep-error");
+      const btn = document.getElementById("ep-submit-btn");
+      errEl.classList.add("hidden");
+
+      if (hashPin(oldPin) !== state.adminPinHash) {
+        errEl.textContent = "PIN Admin lama tidak cocok.";
+        errEl.classList.remove("hidden"); return;
+      }
+      if (!/^\d{4,8}$/.test(newPin)) {
+        errEl.textContent = "PIN baru harus berupa 4–8 digit angka.";
+        errEl.classList.remove("hidden"); return;
+      }
+      if (newPin !== confPin) {
+        errEl.textContent = "Konfirmasi PIN baru tidak cocok.";
+        errEl.classList.remove("hidden"); return;
+      }
+      if (newPin === "123456") {
+        if (!confirm("PIN baru sama dengan PIN bawaan (123456) yang mudah ditebak. Tetap gunakan?")) return;
+      }
+
+      btn.disabled = true; btn.textContent = "Menyimpan...";
+      try {
+        await META_REF.set({
+          adminPinHash: hashPin(newPin),
+          pinIsDefault: false,
+          pinUpdatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+        closeModal("admin-settings-modal");
+        showToast("PIN Admin berhasil diperbarui di Cloud!");
+      } catch (err) {
+        errEl.textContent = "Gagal menyimpan PIN ke Cloud: " + err.message;
+        errEl.classList.remove("hidden");
+      } finally {
+        btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-floppy-disk mr-1"></i> Simpan PIN Baru ke Cloud';
+      }
+    });
+
+    document.getElementById("kasir-perms-form").addEventListener("submit", async e => {
+      e.preventDefault();
+      if (!isAdmin()) return denyAdminOnly();
+      const nextPerms = {
+        allowTambahPiutang: document.getElementById("perm-tambah-piutang").checked,
+        allowKontakBaruPiutang: document.getElementById("perm-kontak-baru").checked,
+        allowMutasi: document.getElementById("perm-mutasi").checked,
+        allowSeeWallets: document.getElementById("perm-see-wallets").checked,
+        allowSeeAllHistory: document.getElementById("perm-see-all-hist").checked
+      };
+      try {
+        await META_REF.set({
+          kasirPerms: nextPerms,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+        closeModal("admin-settings-modal");
+        showToast("Pengaturan izin kasir disimpan ke Cloud!");
+      } catch (err) {
+        alert("Gagal menyimpan izin kasir: " + err.message);
+      }
+    });
 
     // ==================== CLOUD SYNC ====================
     async function ensureInitialCloudDoc() {
@@ -711,9 +1529,12 @@
       if (!snap.exists) {
         await META_REF.set({
           app: "Ani_Rdf digital",
-          version: "1.2-cloud",
+          version: "2.0-cloud-role",
           wallets: { Tunai: 0, DANA: 0, BCA: 0, "Agen Pulsa": 0 },
           accounts: JSON.parse(JSON.stringify(INITIAL_ACCOUNTS)),
+          adminPinHash: DEFAULT_PIN_HASH,
+          pinIsDefault: true,
+          kasirPerms: { ...DEFAULT_KASIR_PERMS },
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
         });
       }
@@ -723,6 +1544,7 @@
       if (unsubMeta) unsubMeta();
       if (unsubHist) unsubHist();
       setSyncText("Memuat...");
+      document.getElementById("role-cloud-status").textContent = "Memuat data & PIN dari Cloud...";
 
       ensureInitialCloudDoc().catch(err => {
         console.error(err);
@@ -730,6 +1552,10 @@
       });
 
       unsubMeta = META_REF.onSnapshot(doc => {
+        metaLoaded = true;
+        document.getElementById("role-cloud-status").textContent = "Cloud siap • Pilih peran akses Anda";
+        updatePinLockUI();
+
         if (doc.exists) {
           const data = doc.data();
           state.wallets = {
@@ -739,18 +1565,32 @@
             "Agen Pulsa": Number(data.wallets?.["Agen Pulsa"] || 0)
           };
           state.accounts = Array.isArray(data.accounts) ? data.accounts : [];
+          state.adminPinHash = data.adminPinHash || DEFAULT_PIN_HASH;
+          state.pinIsDefault = data.adminPinHash ? Boolean(data.pinIsDefault) : true;
+          state.pinUpdatedAt = data.pinUpdatedAt || null;
+          state.kasirPerms = {
+            allowTambahPiutang: data.kasirPerms?.allowTambahPiutang ?? DEFAULT_KASIR_PERMS.allowTambahPiutang,
+            allowKontakBaruPiutang: data.kasirPerms?.allowKontakBaruPiutang ?? DEFAULT_KASIR_PERMS.allowKontakBaruPiutang,
+            allowMutasi: data.kasirPerms?.allowMutasi ?? DEFAULT_KASIR_PERMS.allowMutasi,
+            allowSeeWallets: data.kasirPerms?.allowSeeWallets ?? DEFAULT_KASIR_PERMS.allowSeeWallets,
+            allowSeeAllHistory: data.kasirPerms?.allowSeeAllHistory ?? DEFAULT_KASIR_PERMS.allowSeeAllHistory
+          };
           setSyncText(doc.metadata.hasPendingWrites ? "Menyimpan..." : "Tersinkron");
-          render();
+          if (currentRole) {
+            applyRoleUI();
+            render();
+          }
         }
       }, err => {
         console.error(err);
         setSyncText("Gagal sync");
+        document.getElementById("role-cloud-status").textContent = "Gagal membaca Cloud";
         alert("Gagal membaca saldo dari Firebase: " + err.message);
       });
 
       unsubHist = HIST_COL.orderBy("createdAtMs", "desc").limit(1000).onSnapshot(snap => {
         state.history = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        render();
+        if (currentRole) render();
       }, err => {
         console.error(err);
       });
@@ -759,17 +1599,19 @@
     async function commitMetaAndHistory(nextWallets, nextAccounts, histEntry) {
       setSyncText("Menyimpan...");
       const batch = db.batch();
+      // Pakai merge: true agar adminPinHash, pinIsDefault, dan kasirPerms TIDAK pernah tertimpa!
       batch.set(META_REF, {
         app: "Ani_Rdf digital",
-        version: "1.2-cloud",
+        version: "2.0-cloud-role",
         wallets: nextWallets,
         accounts: nextAccounts,
         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-      });
+      }, { merge: true });
       if (histEntry) {
         const ref = histEntry.id ? HIST_COL.doc(histEntry.id) : HIST_COL.doc();
         batch.set(ref, {
           ...histEntry,
+          ...actorMeta(),
           id: ref.id,
           createdAtMs: histEntry.createdAtMs || Date.now(),
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -781,6 +1623,7 @@
 
     // ==================== NAVIGASI & MODAL ====================
     function switchTab(tab) {
+      if (tab === "saya" && !isAdmin()) return denyAdminOnly("Tab Tabungan / Utang Saya khusus Admin.");
       document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
       document.getElementById("tab-" + tab).classList.remove("hidden");
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("text-teal-700", b.dataset.tab === tab));
@@ -797,11 +1640,34 @@
       el.classList.add("hidden");
       el.classList.remove("flex");
     }
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        ["pin-modal","forgot-pin-modal","admin-settings-modal","detail-modal","untung-modal","action-modal","pulsa-modal","mutasi-modal","wallet-modal","new-modal"]
+          .forEach(id => { const el = document.getElementById(id); if (el && !el.classList.contains("hidden")) closeModal(id); });
+      }
+    });
+
+    // ==================== FILTER RIWAYAT BERDASARKAN ROLE ====================
+    function filterHistoryForRole(items, forceTodayForKasir = false) {
+      if (isAdmin()) return items;
+      const t = todayStr();
+      const sayaIds = new Set(state.accounts.filter(a => a.kind === "saya").map(a => a.id));
+      const allowedTypes = new Set(["piutang_bayar", "piutang_tambah", "pulsa_tunai"]);
+      if (canKasir("allowMutasi")) allowedTypes.add("mutasi");
+      return items.filter(h => {
+        if (!allowedTypes.has(h.type)) return false;
+        if (h.accountId && sayaIds.has(h.accountId)) return false;
+        if ((forceTodayForKasir || !canKasir("allowSeeAllHistory")) && h.date !== t) return false;
+        return true;
+      });
+    }
 
     // ==================== RINCIAN PER ORANG + CETAK PDF / WA ====================
     function openDetailModal(accId) {
       const acc = state.accounts.find(a => a.id === accId);
       if (!acc) return;
+      if (acc.kind !== "piutang" && !isAdmin()) return denyAdminOnly("Rincian Tabungan / Utang Saya khusus Admin.");
+
       activeDetailAccId = acc.id;
       const isPiutang = acc.kind === "piutang";
       document.getElementById("det-name").textContent = acc.name;
@@ -836,6 +1702,7 @@
     function sendPersonWA() {
       const acc = state.accounts.find(a => a.id === activeDetailAccId);
       if (!acc) return;
+      if (acc.kind !== "piutang" && !isAdmin()) return denyAdminOnly();
       const isPiutang = acc.kind === "piutang";
       const items = state.history.filter(h => h.accountId === acc.id).slice(0, 15);
       let lines = [
@@ -861,6 +1728,7 @@
     function printPersonReceipt() {
       const acc = state.accounts.find(a => a.id === activeDetailAccId);
       if (!acc) return;
+      if (acc.kind !== "piutang" && !isAdmin()) return denyAdminOnly();
       const isPiutang = acc.kind === "piutang";
       const items = state.history.filter(h => h.accountId === acc.id);
       const rows = items.length
@@ -908,8 +1776,9 @@
       setTimeout(() => area.classList.add("hidden"), 500);
     }
 
-    // ==================== AMBIL KEUNTUNGAN ====================
+    // ==================== AMBIL KEUNTUNGAN (ADMIN ONLY) ====================
     function openAmbilUntungModal() {
+      if (!isAdmin()) return denyAdminOnly("Ambil Keuntungan hanya dapat dilakukan oleh Admin.");
       const avail = getTotalAvailableProfit();
       document.getElementById("un-date").value = todayStr();
       document.getElementById("un-amount").value = "";
@@ -920,12 +1789,14 @@
     }
 
     function fillAllProfit() {
+      if (!isAdmin()) return;
       const avail = getTotalAvailableProfit();
       if (avail > 0) document.getElementById("un-amount").value = avail;
     }
 
     document.getElementById("untung-form").addEventListener("submit", async e => {
       e.preventDefault();
+      if (!isAdmin()) return denyAdminOnly();
       const date = document.getElementById("un-date").value || todayStr();
       const amount = Math.floor(Number(document.getElementById("un-amount").value) || 0);
       const wallet = document.getElementById("un-wallet").value;
@@ -954,6 +1825,7 @@
           note: note || `Tarik untung dari ${wallet}`
         });
         closeModal("untung-modal");
+        showToast("Ambil keuntungan berhasil dicatat");
       } catch (err) {
         alert("Gagal menyimpan ambil untung ke Cloud: " + err.message);
       }
@@ -968,9 +1840,14 @@
       if (mode === "piutang_tambah" && sell > 0 && costRaw !== "") {
         const cost = Number(costRaw) || 0;
         const profit = sell - cost;
-        prev.textContent = `Untung: ${fmtRp(profit)} (Utang +${fmtRp(sell)}, Modal terpotong ${fmtRp(cost)})`;
+        if (isAdmin()) {
+          prev.textContent = `Untung: ${fmtRp(profit)} (Utang +${fmtRp(sell)}, Modal terpotong ${fmtRp(cost)})`;
+          prev.className = `text-[11px] font-semibold mt-1 ${profit >= 0 ? "text-emerald-700" : "text-rose-600"}`;
+        } else {
+          prev.textContent = `Utang +${fmtRp(sell)} • Modal dompet terpotong ${fmtRp(cost)}`;
+          prev.className = "text-[11px] font-semibold mt-1 text-slate-600";
+        }
         prev.classList.remove("hidden");
-        prev.className = `text-[11px] font-semibold mt-1 ${profit >= 0 ? "text-emerald-700" : "text-rose-600"}`;
       } else {
         prev.classList.add("hidden");
       }
@@ -981,9 +1858,28 @@
     function openActionModal(accId, mode) {
       const acc = state.accounts.find(a => a.id === accId);
       if (!acc) return;
+      if (!isAdmin()) {
+        if (acc.kind !== "piutang" || mode === "saya_ambil" || mode === "saya_tambah") {
+          return denyAdminOnly("Transaksi Tabungan / Utang Saya khusus Admin.");
+        }
+        if (mode === "piutang_tambah" && !canKasir("allowTambahPiutang")) {
+          return denyAdminOnly("Admin mematikan izin Tambah Piutang (+ Hutang) untuk Kasir.");
+        }
+      }
+
       document.getElementById("act-id").value = acc.id;
       document.getElementById("act-mode").value = mode;
-      document.getElementById("act-date").value = todayStr();
+      const dateInput = document.getElementById("act-date");
+      dateInput.value = todayStr();
+      dateInput.readOnly = !isAdmin();
+      dateInput.classList.toggle("bg-slate-100", !isAdmin());
+      document.getElementById("act-date-lock").classList.toggle("hidden", isAdmin());
+
+      // Sembunyikan opsi "Tanpa Kas" untuk Kasir agar selalu tercatat ke kas/dompet
+      const tkOpt = document.getElementById("act-opt-tanpakas");
+      tkOpt.hidden = !isAdmin();
+      tkOpt.disabled = !isAdmin();
+
       document.getElementById("act-amount").value = (mode === "piutang_bayar" || mode === "saya_ambil") ? acc.balance : "";
       document.getElementById("act-amount").max = (mode === "piutang_bayar" || mode === "saya_ambil") ? acc.balance : "";
       document.getElementById("act-cost").value = "";
@@ -1016,7 +1912,7 @@
       e.preventDefault();
       const id = document.getElementById("act-id").value;
       const mode = document.getElementById("act-mode").value;
-      const date = document.getElementById("act-date").value || todayStr();
+      const date = isAdmin() ? (document.getElementById("act-date").value || todayStr()) : todayStr();
       const amount = Math.floor(Number(document.getElementById("act-amount").value) || 0);
       const costRaw = document.getElementById("act-cost").value.trim();
       const cost = (mode === "piutang_tambah" && costRaw !== "") ? Math.max(0, Math.floor(Number(costRaw) || 0)) : amount;
@@ -1027,6 +1923,18 @@
       const nextWallets = { ...state.wallets };
       const acc = nextAccounts.find(a => a.id === id);
       if (!acc || amount <= 0) return;
+
+      if (!isAdmin()) {
+        if (acc.kind !== "piutang" || (mode !== "piutang_bayar" && mode !== "piutang_tambah")) {
+          return denyAdminOnly();
+        }
+        if (mode === "piutang_tambah" && !canKasir("allowTambahPiutang")) {
+          return denyAdminOnly();
+        }
+        if (wallet === "Tanpa Kas") {
+          return alert("Kasir wajib memilih dompet transaksi (Tunai / DANA / BCA / Agen Pulsa).");
+        }
+      }
 
       if ((mode === "piutang_bayar" || mode === "saya_ambil") && amount > acc.balance) {
         return alert(`Nominal melebihi saldo (${fmtRp(acc.balance)}).`);
@@ -1060,6 +1968,7 @@
           note: note || labelType(mode)
         });
         closeModal("action-modal");
+        showToast(`${labelType(mode)} tersimpan`);
       } catch (err) {
         alert("Gagal menyimpan ke Cloud: " + err.message);
       }
@@ -1069,21 +1978,32 @@
     function updatePulsaProfitPreview() {
       const sell = Number(document.getElementById("pt-sell").value || 0);
       const cost = Number(document.getElementById("pt-cost").value || 0);
+      const walletIn = document.getElementById("pt-wallet-in").value;
       const prev = document.getElementById("pt-profit-preview");
       if (sell > 0 && cost > 0) {
         const profit = sell - cost;
-        prev.textContent = `Untung: ${fmtRp(profit)} (Agen Pulsa −${fmtRp(cost)})`;
+        if (isAdmin()) {
+          prev.textContent = `Untung: ${fmtRp(profit)} (Agen Pulsa −${fmtRp(cost)})`;
+          prev.className = `text-xs font-semibold ${profit >= 0 ? "text-emerald-700" : "text-rose-600"}`;
+        } else {
+          prev.textContent = `Agen Pulsa −${fmtRp(cost)} → Masuk ${walletIn} ${fmtRp(sell)}`;
+          prev.className = "text-xs font-semibold text-slate-600";
+        }
         prev.classList.remove("hidden");
-        prev.className = `text-xs font-semibold ${profit >= 0 ? "text-emerald-700" : "text-rose-600"}`;
       } else {
         prev.classList.add("hidden");
       }
     }
     document.getElementById("pt-sell").addEventListener("input", updatePulsaProfitPreview);
     document.getElementById("pt-cost").addEventListener("input", updatePulsaProfitPreview);
+    document.getElementById("pt-wallet-in").addEventListener("change", updatePulsaProfitPreview);
 
     function openPulsaTunaiModal() {
-      document.getElementById("pt-date").value = todayStr();
+      const dateInput = document.getElementById("pt-date");
+      dateInput.value = todayStr();
+      dateInput.readOnly = !isAdmin();
+      dateInput.classList.toggle("bg-slate-100", !isAdmin());
+      document.getElementById("pt-date-lock").classList.toggle("hidden", isAdmin());
       document.getElementById("pt-sell").value = "";
       document.getElementById("pt-cost").value = "";
       document.getElementById("pt-wallet-in").value = "Tunai";
@@ -1094,13 +2014,14 @@
 
     document.getElementById("pulsa-form").addEventListener("submit", async e => {
       e.preventDefault();
-      const date = document.getElementById("pt-date").value || todayStr();
+      const date = isAdmin() ? (document.getElementById("pt-date").value || todayStr()) : todayStr();
       const sell = Math.floor(Number(document.getElementById("pt-sell").value) || 0);
       const cost = Math.floor(Number(document.getElementById("pt-cost").value) || 0);
       const walletIn = document.getElementById("pt-wallet-in").value;
       const note = document.getElementById("pt-note").value.trim();
 
       if (sell <= 0 || cost <= 0) return alert("Harga jual dan harga beli harus lebih dari 0.");
+      if (sell < cost && !confirm(`Periksa nominal: Harga Jual (${fmtRp(sell)}) lebih kecil dari Harga Beli (${fmtRp(cost)}). Tetap simpan?`)) return;
 
       const nextWallets = { ...state.wallets };
       nextWallets[walletIn] = Number(nextWallets[walletIn] || 0) + sell;
@@ -1123,6 +2044,7 @@
           note: `Modal ${fmtRp(cost)} → ${walletIn}`
         });
         closeModal("pulsa-modal");
+        showToast("Penjualan pulsa tunai tersimpan");
       } catch (err) {
         alert("Gagal menyimpan penjualan ke Cloud: " + err.message);
       }
@@ -1130,7 +2052,13 @@
 
     // ==================== MUTASI ANTAR 4 MODAL ====================
     function openMutasiModal() {
-      document.getElementById("mut-date").value = todayStr();
+      if (!isAdmin() && !canKasir("allowMutasi")) {
+        return denyAdminOnly("Mutasi saldo dimatikan Admin untuk Mode Kasir.");
+      }
+      const dateInput = document.getElementById("mut-date");
+      dateInput.value = todayStr();
+      dateInput.readOnly = !isAdmin();
+      dateInput.classList.toggle("bg-slate-100", !isAdmin());
       document.getElementById("mut-from").value = "BCA";
       document.getElementById("mut-to").value = "Agen Pulsa";
       document.getElementById("mut-amount").value = "";
@@ -1141,7 +2069,8 @@
 
     document.getElementById("mutasi-form").addEventListener("submit", async e => {
       e.preventDefault();
-      const date = document.getElementById("mut-date").value || todayStr();
+      if (!isAdmin() && !canKasir("allowMutasi")) return denyAdminOnly();
+      const date = isAdmin() ? (document.getElementById("mut-date").value || todayStr()) : todayStr();
       const from = document.getElementById("mut-from").value;
       const to = document.getElementById("mut-to").value;
       const amount = Math.floor(Number(document.getElementById("mut-amount").value) || 0);
@@ -1171,13 +2100,15 @@
           note: note || (fee > 0 ? `Admin ${fmtRp(fee)}` : "Pindah saldo")
         });
         closeModal("mutasi-modal");
+        showToast("Mutasi saldo tersimpan");
       } catch (err) {
         alert("Gagal menyimpan mutasi ke Cloud: " + err.message);
       }
     });
 
-    // ==================== ATUR SALDO 4 MODAL ====================
+    // ==================== ATUR SALDO 4 MODAL (ADMIN ONLY) ====================
     function openWalletModal() {
+      if (!isAdmin()) return denyAdminOnly("Atur Saldo manual khusus Admin.");
       document.getElementById("in-tunai").value = state.wallets.Tunai || 0;
       document.getElementById("in-dana").value = state.wallets.DANA || 0;
       document.getElementById("in-bca").value = state.wallets.BCA || 0;
@@ -1186,6 +2117,7 @@
     }
     document.getElementById("wallet-form").addEventListener("submit", async e => {
       e.preventDefault();
+      if (!isAdmin()) return denyAdminOnly();
       const next = {
         Tunai: Number(document.getElementById("in-tunai").value) || 0,
         DANA: Number(document.getElementById("in-dana").value) || 0,
@@ -1206,6 +2138,7 @@
           note: `Tunai ${fmtRp(next.Tunai)} • DANA ${fmtRp(next.DANA)} • BCA ${fmtRp(next.BCA)} • Agen ${fmtRp(next["Agen Pulsa"])}`
         });
         closeModal("wallet-modal");
+        showToast("Saldo 4 modal diperbarui");
       } catch (err) {
         alert("Gagal menyimpan saldo ke Cloud: " + err.message);
       }
@@ -1213,17 +2146,27 @@
 
     // ==================== KONTAK BARU ====================
     function openNewContactModal() {
+      if (!isAdmin() && !canKasir("allowKontakBaruPiutang")) {
+        return denyAdminOnly("Admin mematikan izin tambah kontak baru untuk Kasir.");
+      }
       document.getElementById("new-form").reset();
       document.getElementById("new-balance").value = 0;
+      const admin = isAdmin();
+      document.getElementById("new-modal-title").textContent = admin ? "Tambah Nama / Pos Baru" : "Tambah Pelanggan Piutang Baru";
+      document.getElementById("new-kind-wrap").classList.toggle("hidden", !admin);
+      document.getElementById("new-balance-wrap").classList.toggle("hidden", !admin);
+      document.getElementById("new-wallet-wrap").classList.toggle("hidden", !admin);
+      document.getElementById("new-kasir-note").classList.toggle("hidden", admin);
       openModal("new-modal");
     }
     document.getElementById("new-form").addEventListener("submit", async e => {
       e.preventDefault();
-      const kind = document.getElementById("new-kind").value;
+      if (!isAdmin() && !canKasir("allowKontakBaruPiutang")) return denyAdminOnly();
+      const kind = isAdmin() ? document.getElementById("new-kind").value : "piutang";
       const name = document.getElementById("new-name").value.trim();
       const phone = document.getElementById("new-phone").value.trim();
-      const balance = Math.max(0, Math.floor(Number(document.getElementById("new-balance").value) || 0));
-      const wallet = document.getElementById("new-wallet").value;
+      const balance = isAdmin() ? Math.max(0, Math.floor(Number(document.getElementById("new-balance").value) || 0)) : 0;
+      const wallet = isAdmin() ? document.getElementById("new-wallet").value : "Tanpa Kas";
       if (!name) return;
 
       const accId = "cb-" + (kind === "piutang" ? "p" : "s") + "-" + Date.now();
@@ -1253,13 +2196,15 @@
         await commitMetaAndHistory(nextWallets, nextAccounts, histEntry);
         closeModal("new-modal");
         switchTab(kind === "piutang" ? "piutang" : "saya");
+        showToast(`Kontak "${name}" ditambahkan`);
       } catch (err) {
         alert("Gagal menambahkan kontak ke Cloud: " + err.message);
       }
     });
 
-    // ==================== BATALKAN RIWAYAT ====================
+    // ==================== BATALKAN RIWAYAT (ADMIN ONLY) ====================
     async function undoHistory(txId) {
+      if (!isAdmin()) return denyAdminOnly("Membatalkan transaksi hanya dapat dilakukan oleh Admin.");
       const tx = state.history.find(h => h.id === txId);
       if (!tx) return;
       if (tx.type === "modal") {
@@ -1294,13 +2239,14 @@
         const batch = db.batch();
         batch.set(META_REF, {
           app: "Ani_Rdf digital",
-          version: "1.2-cloud",
+          version: "2.0-cloud-role",
           wallets: nextWallets,
           accounts: nextAccounts,
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-        });
+        }, { merge: true });
         batch.delete(HIST_COL.doc(txId));
         await batch.commit();
+        showToast("Transaksi dibatalkan & saldo dikembalikan");
       } catch (err) {
         alert("Gagal membatalkan di Cloud: " + err.message);
       }
@@ -1327,6 +2273,8 @@
         ? `*Info Tagihan Ani_Rdf digital*\nNama: ${acc.name}\nSisa Utang: ${fmtRp(acc.balance)}`
         : `*Info Saldo Tabungan/Hutang Ani_Rdf digital*\nNama: ${acc.name}\nSaldo Saat Ini: ${fmtRp(acc.balance)}`);
       const waUrl = cleanWA(acc.phone) ? `https://wa.me/${cleanWA(acc.phone)}?text=${waMsg}` : `https://wa.me/?text=${waMsg}`;
+      const showAddPiutang = isPiutang && canKasir("allowTambahPiutang");
+      const gridCols = (isPiutang && !showAddPiutang) ? "grid-cols-3" : "grid-cols-4";
 
       return `
         <div class="bg-white rounded-2xl p-3.5 border ${borderCls} shadow-sm space-y-2.5">
@@ -1337,10 +2285,10 @@
             </div>
             <p class="font-bold ${balColor} text-base shrink-0">${fmtRp(acc.balance)}</p>
           </div>
-          <div class="grid grid-cols-4 gap-1.5 text-[11px] font-semibold">
+          <div class="grid ${gridCols} gap-1.5 text-[11px] font-semibold">
             ${isPiutang ? `
               <button onclick="openActionModal('${esc(acc.id)}','piutang_bayar')" ${acc.balance <= 0 ? "disabled" : ""} class="bg-emerald-600 disabled:bg-slate-200 disabled:text-slate-400 text-white py-2 rounded-xl">Bayar</button>
-              <button onclick="openActionModal('${esc(acc.id)}','piutang_tambah')" class="bg-rose-50 text-rose-700 border border-rose-200 py-2 rounded-xl">+ Hutang</button>
+              ${showAddPiutang ? `<button onclick="openActionModal('${esc(acc.id)}','piutang_tambah')" class="bg-rose-50 text-rose-700 border border-rose-200 py-2 rounded-xl">+ Hutang</button>` : ""}
             ` : `
               <button onclick="openActionModal('${esc(acc.id)}','saya_ambil')" ${acc.balance <= 0 ? "disabled" : ""} class="bg-amber-600 disabled:bg-slate-200 disabled:text-slate-400 text-white py-2 rounded-xl">Ambil</button>
               <button onclick="openActionModal('${esc(acc.id)}','saya_tambah')" class="bg-emerald-50 text-emerald-800 border border-emerald-200 py-2 rounded-xl">+ Setor</button>
@@ -1353,6 +2301,7 @@
     }
 
     function historyRowHTML(h) {
+      const admin = isAdmin();
       const badgeCls = {
         piutang_bayar: "bg-emerald-100 text-emerald-800",
         piutang_tambah: "bg-rose-100 text-rose-800",
@@ -1366,12 +2315,19 @@
 
       const walletInfo = (h.type === "modal" || h.type === "mutasi" || h.type === "pulsa_tunai") ? "" : ` • ${esc(h.wallet || "Tanpa Kas")}`;
       const feeInfo = h.type === "mutasi" && Number(h.fee || 0) > 0 ? ` • Admin ${fmtRp(h.fee)}` : "";
-      const profitBadge = Number(h.profit || 0) !== 0
+      const profitBadge = (admin && Number(h.profit || 0) !== 0)
         ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">Untung ${fmtRp(h.profit)}</span>`
         : "";
-      const costInfo = (h.type === "piutang_tambah" && h.cost != null && h.cost !== h.amount)
+      const roleBadge = (admin && h.actorRole)
+        ? `<span class="text-[10px] px-1.5 py-0.5 rounded font-semibold ${h.actorRole === "kasir" ? "bg-amber-50 text-amber-800 border border-amber-200" : "bg-teal-50 text-teal-800 border border-teal-200"}">${h.actorRole === "kasir" ? esc(h.actorName || "Kasir") : "Admin"}</span>`
+        : "";
+      const costInfo = (admin && h.type === "piutang_tambah" && h.cost != null && h.cost !== h.amount)
         ? ` • Modal ${fmtRp(h.cost)}`
         : "";
+      // Untuk kasir, sembunyikan informasi harga modal di baris pulsa tunai
+      const noteText = (!admin && h.type === "pulsa_tunai")
+        ? `Masuk ${esc(h.toWallet || "Kas")}`
+        : esc(h.note || labelType(h.type));
 
       return `
         <div class="p-3 flex items-center justify-between gap-2">
@@ -1380,54 +2336,104 @@
               <span class="font-semibold text-slate-800 truncate">${esc(h.name)}</span>
               <span class="text-[10px] px-2 py-0.5 rounded-full font-semibold ${badgeCls}">${labelType(h.type)}</span>
               ${profitBadge}
+              ${roleBadge}
             </div>
-            <p class="text-[11px] text-slate-500 truncate">${esc(h.date)}${walletInfo}${costInfo}${feeInfo} • ${esc(h.note)}</p>
+            <p class="text-[11px] text-slate-500 truncate">${esc(h.date)}${walletInfo}${costInfo}${feeInfo} • ${noteText}</p>
           </div>
           <div class="text-right shrink-0">
             <p class="font-bold text-slate-800">${fmtRp(h.amount)}</p>
-            <button onclick="undoHistory('${esc(h.id)}')" class="text-[10px] text-rose-600 underline">Batalkan</button>
+            ${admin ? `<button onclick="undoHistory('${esc(h.id)}')" class="text-[10px] text-rose-600 underline">Batalkan</button>` : ""}
           </div>
         </div>
       `;
     }
 
+    function renderKasirShiftStats() {
+      const t = todayStr();
+      const todayItems = state.history.filter(h => h.date === t);
+      let pCnt = 0, pTot = 0, bCnt = 0, bTot = 0, uCnt = 0, uTot = 0, inTunai = 0, inNon = 0;
+
+      for (const h of todayItems) {
+        const amt = Number(h.amount || 0);
+        if (h.type === "pulsa_tunai") {
+          pCnt++; pTot += amt;
+          if (h.toWallet === "Tunai") inTunai += amt;
+          else inNon += amt;
+        } else if (h.type === "piutang_bayar") {
+          bCnt++; bTot += amt;
+          if (h.wallet === "Tunai") inTunai += amt;
+          else if (h.wallet && h.wallet !== "Tanpa Kas") inNon += amt;
+        } else if (h.type === "piutang_tambah") {
+          uCnt++; uTot += amt;
+        }
+      }
+      document.getElementById("ks-pulsa-total").textContent = fmtRp(pTot);
+      document.getElementById("ks-pulsa-cnt").textContent = `${pCnt} transaksi`;
+      document.getElementById("ks-bayar-total").textContent = fmtRp(bTot);
+      document.getElementById("ks-bayar-cnt").textContent = `${bCnt} pembayaran`;
+      document.getElementById("ks-in-tunai").textContent = fmtRp(inTunai);
+      document.getElementById("ks-in-nontunai").textContent = fmtRp(inNon);
+      document.getElementById("ks-utang-cnt").textContent = uCnt;
+      document.getElementById("ks-utang-total").textContent = fmtRp(uTot);
+    }
+
     function render() {
-      const wT = Number(state.wallets.Tunai || 0);
-      const wD = Number(state.wallets.DANA || 0);
-      const wB = Number(state.wallets.BCA || 0);
-      const wA = Number(state.wallets["Agen Pulsa"] || 0);
-      const wTotal = wT + wD + wB + wA;
+      if (!currentRole) return;
+      const admin = isAdmin();
 
-      document.getElementById("w-tunai").textContent = fmtRp(wT);
-      document.getElementById("w-dana").textContent = fmtRp(wD);
-      document.getElementById("w-bca").textContent = fmtRp(wB);
-      document.getElementById("w-agen").textContent = fmtRp(wA);
-      document.getElementById("w-total").textContent = fmtRp(wTotal);
+      if (admin || canKasir("allowSeeWallets")) {
+        const wT = Number(state.wallets.Tunai || 0);
+        const wD = Number(state.wallets.DANA || 0);
+        const wB = Number(state.wallets.BCA || 0);
+        const wA = Number(state.wallets["Agen Pulsa"] || 0);
+        const wTotal = wT + wD + wB + wA;
 
-      // Total Untung
-      const availProfit = getTotalAvailableProfit();
-      document.getElementById("sum-profit").textContent = (availProfit < 0 ? "−" : "") + fmtRp(Math.abs(availProfit));
+        document.getElementById("w-tunai").textContent = fmtRp(wT);
+        document.getElementById("w-dana").textContent = fmtRp(wD);
+        document.getElementById("w-bca").textContent = fmtRp(wB);
+        document.getElementById("w-agen").textContent = fmtRp(wA);
+        document.getElementById("w-total").textContent = fmtRp(wTotal);
+      }
 
       const piutangAll = state.accounts.filter(a => a.kind === "piutang");
-      const sayaAll = state.accounts.filter(a => a.kind === "saya");
       const sumP = piutangAll.reduce((s, a) => s + Number(a.balance || 0), 0);
-      const sumS = sayaAll.reduce((s, a) => s + Number(a.balance || 0), 0);
-
       document.getElementById("sum-piutang").textContent = fmtRp(sumP);
       document.getElementById("head-piutang").textContent = fmtRp(sumP);
       document.getElementById("cnt-piutang").textContent = `${piutangAll.filter(a => a.balance > 0).length} orang aktif`;
-      document.getElementById("sum-saya").textContent = fmtRp(sumS);
-      document.getElementById("head-saya").textContent = fmtRp(sumS);
-      document.getElementById("cnt-saya").textContent = `${sayaAll.filter(a => a.balance > 0).length} pos aktif`;
 
-      const diff = sumP - sumS;
-      document.getElementById("sum-diff").textContent = (diff < 0 ? "−" : "") + fmtRp(Math.abs(diff)) + (diff < 0 ? " (kewajiban bersih)" : "");
-      const net = wTotal + sumP - sumS;
-      document.getElementById("sum-net").textContent = (net < 0 ? "−" : "") + fmtRp(Math.abs(net));
+      if (admin) {
+        const wTotal = Number(state.wallets.Tunai || 0) + Number(state.wallets.DANA || 0) + Number(state.wallets.BCA || 0) + Number(state.wallets["Agen Pulsa"] || 0);
+        const availProfit = getTotalAvailableProfit();
+        document.getElementById("sum-profit").textContent = (availProfit < 0 ? "−" : "") + fmtRp(Math.abs(availProfit));
 
-      document.getElementById("home-recent").innerHTML = state.history.length
-        ? state.history.slice(0, 6).map(historyRowHTML).join("")
-        : `<p class="py-5 text-center text-xs text-slate-400">Belum ada transaksi baru.</p>`;
+        const sayaAll = state.accounts.filter(a => a.kind === "saya");
+        const sumS = sayaAll.reduce((s, a) => s + Number(a.balance || 0), 0);
+        document.getElementById("sum-saya").textContent = fmtRp(sumS);
+        document.getElementById("head-saya").textContent = fmtRp(sumS);
+        document.getElementById("cnt-saya").textContent = `${sayaAll.filter(a => a.balance > 0).length} pos aktif`;
+
+        const diff = sumP - sumS;
+        document.getElementById("sum-diff").textContent = (diff < 0 ? "−" : "") + fmtRp(Math.abs(diff)) + (diff < 0 ? " (kewajiban bersih)" : "");
+        const net = wTotal + sumP - sumS;
+        document.getElementById("sum-net").textContent = (net < 0 ? "−" : "") + fmtRp(Math.abs(net));
+
+        const qS = document.getElementById("search-saya").value.trim().toLowerCase();
+        const showZS = document.getElementById("show-zero-saya").checked;
+        const listS = sayaAll
+          .filter(a => (showZS || a.balance > 0) && (!qS || a.name.toLowerCase().includes(qS) || String(a.phone || "").includes(qS)))
+          .sort((a, b) => b.balance - a.balance);
+        document.getElementById("list-saya").innerHTML = listS.length
+          ? listS.map(cardHTML).join("")
+          : `<p class="py-8 text-center text-xs text-slate-400 bg-white rounded-2xl border border-slate-200">Tidak ada data tabungan/hutang ditemukan.</p>`;
+      } else {
+        renderKasirShiftStats();
+        document.getElementById("list-saya").innerHTML = "";
+      }
+
+      const recentSource = admin ? state.history : filterHistoryForRole(state.history, true);
+      document.getElementById("home-recent").innerHTML = recentSource.length
+        ? recentSource.slice(0, 6).map(historyRowHTML).join("")
+        : `<p class="py-5 text-center text-xs text-slate-400">${admin ? "Belum ada transaksi baru." : "Belum ada transaksi hari ini."}</p>`;
 
       const qP = document.getElementById("search-piutang").value.trim().toLowerCase();
       const showZP = document.getElementById("show-zero-piutang").checked;
@@ -1438,31 +2444,41 @@
         ? listP.map(cardHTML).join("")
         : `<p class="py-8 text-center text-xs text-slate-400 bg-white rounded-2xl border border-slate-200">Tidak ada data piutang ditemukan.</p>`;
 
-      const qS = document.getElementById("search-saya").value.trim().toLowerCase();
-      const showZS = document.getElementById("show-zero-saya").checked;
-      const listS = sayaAll
-        .filter(a => (showZS || a.balance > 0) && (!qS || a.name.toLowerCase().includes(qS) || String(a.phone || "").includes(qS)))
-        .sort((a, b) => b.balance - a.balance);
-      document.getElementById("list-saya").innerHTML = listS.length
-        ? listS.map(cardHTML).join("")
-        : `<p class="py-8 text-center text-xs text-slate-400 bg-white rounded-2xl border border-slate-200">Tidak ada data tabungan/hutang ditemukan.</p>`;
-
       const qR = document.getElementById("search-riwayat").value.trim().toLowerCase();
       const fType = document.getElementById("filter-history-type").value;
-      const listR = state.history.filter(h => (!fType || h.type === fType) && (!qR || String(h.name || "").toLowerCase().includes(qR) || String(h.note || "").toLowerCase().includes(qR)));
+      const fRole = admin ? document.getElementById("filter-history-role").value : "";
+      const roleBaseHist = filterHistoryForRole(state.history, false);
+      const listR = roleBaseHist.filter(h =>
+        (!fType || h.type === fType) &&
+        (!fRole || h.actorRole === fRole) &&
+        (!qR || String(h.name || "").toLowerCase().includes(qR) || String(h.note || "").toLowerCase().includes(qR))
+      );
       document.getElementById("list-riwayat").innerHTML = listR.length
         ? listR.map(historyRowHTML).join("")
-        : `<p class="py-8 text-center text-xs text-slate-400">Belum ada riwayat transaksi.</p>`;
+        : `<p class="py-8 text-center text-xs text-slate-400">${admin || canKasir("allowSeeAllHistory") ? "Belum ada riwayat transaksi." : "Belum ada riwayat transaksi hari ini."}</p>`;
     }
 
-    ["search-piutang", "show-zero-piutang", "search-saya", "show-zero-saya", "search-riwayat", "filter-history-type"].forEach(id => {
-      document.getElementById(id).addEventListener("input", render);
-      document.getElementById(id).addEventListener("change", render);
+    ["search-piutang", "show-zero-piutang", "search-saya", "show-zero-saya", "search-riwayat", "filter-history-type", "filter-history-role"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener("input", render);
+        el.addEventListener("change", render);
+      }
     });
 
-    // ==================== BACKUP / RESTORE / RESET ====================
+    // ==================== BACKUP / RESTORE / RESET (ADMIN ONLY) ====================
     function exportData() {
-      const blob = new Blob([JSON.stringify({ app: "Ani_Rdf digital", exportedAt: new Date().toISOString(), ...state }, null, 2)], { type: "application/json" });
+      if (!isAdmin()) return denyAdminOnly("Backup data khusus Admin.");
+      // Tidak menyertakan adminPinHash di file backup JSON agar lebih aman bila file dibagikan
+      const safeExport = {
+        app: "Ani_Rdf digital",
+        exportedAt: new Date().toISOString(),
+        wallets: state.wallets,
+        accounts: state.accounts,
+        history: state.history,
+        kasirPerms: state.kasirPerms
+      };
+      const blob = new Blob([JSON.stringify(safeExport, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = `ani-rdf-digital-backup-${todayStr()}.json`;
@@ -1470,12 +2486,13 @@
     }
 
     document.getElementById("import-file").addEventListener("change", async e => {
+      if (!isAdmin()) { e.target.value = ""; return denyAdminOnly("Pulihkan JSON khusus Admin."); }
       const file = e.target.files[0];
       if (!file) return;
       try {
         const json = JSON.parse(await file.text());
         if (!Array.isArray(json.accounts) || !json.wallets) throw new Error("Format file tidak cocok.");
-        if (!confirm(`Pulihkan data dari "${file.name}" ke Cloud? Saldo & daftar kontak saat ini akan diganti.`)) return;
+        if (!confirm(`Pulihkan data dari "${file.name}" ke Cloud? Saldo & daftar kontak saat ini akan diganti. (PIN Admin aktif tetap dipertahankan.)`)) return;
         const nextWallets = {
           Tunai: Number(json.wallets.Tunai || 0),
           DANA: Number(json.wallets.DANA || 0),
@@ -1484,12 +2501,12 @@
         };
         await META_REF.set({
           app: "Ani_Rdf digital",
-          version: "1.2-cloud",
+          version: "2.0-cloud-role",
           wallets: nextWallets,
           accounts: json.accounts,
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-        });
-        alert("Data saldo & kontak berhasil dipulihkan ke Cloud!");
+        }, { merge: true });
+        showToast("Data saldo & kontak dipulihkan (PIN tetap aman)");
       } catch (err) {
         alert("Gagal memulihkan: " + err.message);
       }
@@ -1497,16 +2514,17 @@
     });
 
     async function resetToSnapshot() {
-      if (!confirm("Reset semua saldo modal ke 0 dan kontak kembali ke snapshot PDF 28 Des 2026 di Cloud? (Riwayat lama tidak dihapus otomatis.)")) return;
+      if (!isAdmin()) return denyAdminOnly("Reset data khusus Admin.");
+      if (!confirm("Reset semua saldo modal ke 0 dan kontak kembali ke snapshot PDF 28 Des 2026 di Cloud? (Riwayat lama & PIN Admin tidak dihapus.)")) return;
       try {
         await META_REF.set({
           app: "Ani_Rdf digital",
-          version: "1.2-cloud",
+          version: "2.0-cloud-role",
           wallets: { Tunai: 0, DANA: 0, BCA: 0, "Agen Pulsa": 0 },
           accounts: JSON.parse(JSON.stringify(INITIAL_ACCOUNTS)),
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-        });
-        alert("Berhasil direset ke snapshot PDF 28 Des 2026.");
+        }, { merge: true });
+        showToast("Direset ke snapshot awal (PIN tetap aman)");
       } catch (err) {
         alert("Gagal reset: " + err.message);
       }
