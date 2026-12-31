@@ -972,15 +972,27 @@
             <input id="pt-cost" type="number" min="1" required placeholder="21744" class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-amber-50 font-bold" />
           </div>
         </div>
-        <p id="pt-profit-preview" class="text-xs text-emerald-700 font-semibold hidden"></p>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Uang Masuk ke Dompet</label>
-          <select id="pt-wallet-in" class="w-full px-3 py-2 rounded-xl border border-slate-300">
-            <option value="Tunai">Tunai / Cash</option>
-            <option value="DANA">DANA</option>
-            <option value="BCA">BCA / myBCA</option>
-          </select>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs font-semibold text-amber-800 mb-1">Sumber Dana / Modal Keluar</label>
+            <select id="pt-wallet-out" class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-amber-50">
+              <option value="Agen Pulsa">Agen Pulsa</option>
+              <option value="DANA">DANA</option>
+              <option value="BCA">BCA / myBCA</option>
+              <option value="Tunai">Tunai / Cash</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Uang Masuk ke Dompet</label>
+            <select id="pt-wallet-in" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+              <option value="Tunai">Tunai / Cash</option>
+              <option value="DANA">DANA</option>
+              <option value="BCA">BCA / myBCA</option>
+              <option value="Agen Pulsa">Agen Pulsa</option>
+            </select>
+          </div>
         </div>
+        <p id="pt-profit-preview" class="text-xs text-emerald-700 font-semibold hidden"></p>
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Keterangan (Opsional)</label>
           <input id="pt-note" type="text" placeholder="Contoh: Token 20rb / Pulsa 10rb" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
@@ -2606,15 +2618,20 @@
     function updatePulsaProfitPreview() {
       const sell = Number(document.getElementById("pt-sell").value || 0);
       const cost = Number(document.getElementById("pt-cost").value || 0);
+      const walletOut = document.getElementById("pt-wallet-out").value;
       const walletIn = document.getElementById("pt-wallet-in").value;
       const prev = document.getElementById("pt-profit-preview");
       if (sell > 0 && cost > 0) {
         const profit = sell - cost;
         if (isAdmin()) {
-          prev.textContent = `Untung: ${fmtRp(profit)} (Agen Pulsa −${fmtRp(cost)})`;
+          if (walletOut === walletIn) {
+            prev.textContent = `Untung: ${fmtRp(profit)} (${walletOut} dompet sama, selisih ${profit > 0 ? "+" : ""}${fmtSignedRp(profit)})`;
+          } else {
+            prev.textContent = `Untung: ${fmtRp(profit)} (${walletOut} −${fmtRp(cost)} → ${walletIn} +${fmtRp(sell)})`;
+          }
           prev.className = `text-xs font-semibold ${profit >= 0 ? "text-emerald-700" : "text-rose-600"}`;
         } else {
-          prev.textContent = `Agen Pulsa −${fmtRp(cost)} → Masuk ${walletIn} ${fmtRp(sell)}`;
+          prev.textContent = `${walletOut} −${fmtRp(cost)} → Masuk ${walletIn} ${fmtRp(sell)}`;
           prev.className = "text-xs font-semibold text-slate-600";
         }
         prev.classList.remove("hidden");
@@ -2624,6 +2641,7 @@
     }
     document.getElementById("pt-sell").addEventListener("input", updatePulsaProfitPreview);
     document.getElementById("pt-cost").addEventListener("input", updatePulsaProfitPreview);
+    document.getElementById("pt-wallet-out").addEventListener("change", updatePulsaProfitPreview);
     document.getElementById("pt-wallet-in").addEventListener("change", updatePulsaProfitPreview);
 
     function openPulsaTunaiModal() {
@@ -2634,6 +2652,7 @@
       document.getElementById("pt-date-lock").classList.toggle("hidden", isAdmin());
       document.getElementById("pt-sell").value = "";
       document.getElementById("pt-cost").value = "";
+      document.getElementById("pt-wallet-out").value = "Agen Pulsa";
       document.getElementById("pt-wallet-in").value = "Tunai";
       document.getElementById("pt-note").value = "";
       document.getElementById("pt-profit-preview").classList.add("hidden");
@@ -2645,6 +2664,7 @@
       const date = isAdmin() ? (document.getElementById("pt-date").value || todayStr()) : todayStr();
       const sell = Math.floor(Number(document.getElementById("pt-sell").value) || 0);
       const cost = Math.floor(Number(document.getElementById("pt-cost").value) || 0);
+      const walletOut = document.getElementById("pt-wallet-out").value;
       const walletIn = document.getElementById("pt-wallet-in").value;
       const note = document.getElementById("pt-note").value.trim();
 
@@ -2652,8 +2672,11 @@
       if (sell < cost && !confirm(`Periksa nominal: Harga Jual (${fmtRp(sell)}) lebih kecil dari Harga Beli (${fmtRp(cost)}). Tetap simpan?`)) return;
 
       const nextWallets = { ...state.wallets };
+      if (nextWallets[walletOut] === undefined || nextWallets[walletIn] === undefined) {
+        return alert("Dompet sumber dana atau tujuan tidak valid.");
+      }
+      nextWallets[walletOut] = Number(nextWallets[walletOut] || 0) - cost;
       nextWallets[walletIn] = Number(nextWallets[walletIn] || 0) + sell;
-      nextWallets["Agen Pulsa"] = Number(nextWallets["Agen Pulsa"] || 0) - cost;
 
       try {
         await commitMetaAndHistory(nextWallets, state.accounts, {
@@ -2664,12 +2687,12 @@
           amount: sell,
           cost,
           profit: sell - cost,
-          fromWallet: "Agen Pulsa",
+          fromWallet: walletOut,
           toWallet: walletIn,
-          wallet: `${walletIn} (+${fmtRp(sell)}) / Agen (−${fmtRp(cost)})`,
+          wallet: `${walletOut} (−${fmtRp(cost)}) → ${walletIn} (+${fmtRp(sell)})`,
           accDelta: 0,
           walletDelta: 0,
-          note: `Modal ${fmtRp(cost)} → ${walletIn}`
+          note: `${walletOut} −${fmtRp(cost)} → ${walletIn} +${fmtRp(sell)}`
         });
         closeModal("pulsa-modal");
         showToast("Penjualan pulsa tunai tersimpan");
@@ -2966,8 +2989,11 @@
         nextWallets[tx.fromWallet] = Number(nextWallets[tx.fromWallet] || 0) + Number(tx.amount || 0) + Number(tx.fee || 0);
         nextWallets[tx.toWallet] = Number(nextWallets[tx.toWallet] || 0) - Number(tx.amount || 0);
       } else if (tx.type === "pulsa_tunai" && tx.toWallet) {
-        nextWallets[tx.toWallet] = Number(nextWallets[tx.toWallet] || 0) - Number(tx.amount || 0);
-        nextWallets["Agen Pulsa"] = Number(nextWallets["Agen Pulsa"] || 0) + Number(tx.cost || 0);
+        const fromW = (tx.fromWallet && nextWallets[tx.fromWallet] !== undefined) ? tx.fromWallet : "Agen Pulsa";
+        if (nextWallets[tx.toWallet] !== undefined) {
+          nextWallets[tx.toWallet] = Number(nextWallets[tx.toWallet] || 0) - Number(tx.amount || 0);
+        }
+        nextWallets[fromW] = Number(nextWallets[fromW] || 0) + Number(tx.cost || 0);
       } else if (tx.type === "ambil_untung") {
         if (tx.fromWallet && tx.toWallet) {
           nextWallets[tx.fromWallet] = Number(nextWallets[tx.fromWallet] || 0) + Number(tx.amount || 0);
@@ -3107,7 +3133,7 @@
         : "";
       // Untuk kasir, sembunyikan informasi harga modal di baris pulsa tunai
       const noteText = (!admin && h.type === "pulsa_tunai")
-        ? `Masuk ${esc(h.toWallet || "Kas")}`
+        ? `${esc(h.fromWallet || "Agen Pulsa")} → ${esc(h.toWallet || "Kas")}`
         : esc(h.note || labelType(h.type));
 
       return `
