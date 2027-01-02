@@ -508,10 +508,6 @@
               class="flex-1 sm:flex-none bg-slate-900/80 hover:bg-slate-900 text-white font-bold text-xs px-3.5 py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition">
               <i class="fa-solid fa-window-restore"></i> Jendela Pendamping
             </button>
-            <button type="button" onclick="toggleAgenEmbed()" id="btn-agen-embed"
-              class="flex-1 sm:flex-none bg-white/20 hover:bg-white/30 text-white border border-white/30 font-bold text-xs px-3.5 py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition">
-              <i class="fa-solid fa-display"></i> <span id="btn-agen-embed-label">Tampilkan di Sini</span>
-            </button>
             <button type="button" onclick="copyAgenUrl()"
               class="bg-white/15 hover:bg-white/25 text-white border border-white/25 font-semibold text-xs px-3 py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition" title="Salin alamat situs">
               <i class="fa-regular fa-copy"></i><span class="hidden sm:inline">Salin Link</span>
@@ -522,36 +518,6 @@
         <!-- Bar Aksi Pembukuan Cepat (supaya order selesai langsung tercatat) -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
           <div class="lg:col-span-8 space-y-3">
-            <!-- Panel Preview Iframe Opsional -->
-            <div id="agen-embed-panel" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-              <div class="px-3.5 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
-                <div class="flex items-center gap-2 min-w-0 text-xs">
-                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
-                  <span class="font-semibold text-slate-700 truncate">https://isipulsa.web.id</span>
-                </div>
-                <div class="flex items-center gap-1.5 text-[11px] font-semibold">
-                  <select id="agen-frame-height" onchange="updateAgenFrameHeight()" class="px-2 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-[11px]">
-                    <option value="540">Tinggi Normal</option>
-                    <option value="720" selected>Tinggi Tablet</option>
-                    <option value="900">Tinggi Penuh</option>
-                  </select>
-                  <button type="button" onclick="reloadAgenEmbed()" class="px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700" title="Muat Ulang">
-                    <i class="fa-solid fa-rotate-right"></i>
-                  </button>
-                  <button type="button" onclick="toggleAgenEmbed(false)" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200" title="Tutup Tampilan">
-                    <i class="fa-solid fa-xmark"></i>
-                  </button>
-                </div>
-              </div>
-              <div class="px-3.5 py-2 bg-amber-50 border-b border-amber-200 text-[11px] text-amber-900 flex items-center justify-between gap-2">
-                <span><i class="fa-solid fa-circle-info mr-1"></i>Jika halaman kosong atau gagal login di dalam kotak ini, gunakan tombol <strong>Buka Tab Baru</strong>.</span>
-                <a href="https://isipulsa.web.id" target="_blank" rel="noopener noreferrer" class="font-bold text-orange-700 hover:underline shrink-0">Tab Baru →</a>
-              </div>
-              <div class="relative bg-slate-100">
-                <iframe id="agen-iframe" title="Web Agen Pulsa isipulsa.web.id" class="w-full border-0 bg-white" style="height: 720px;" referrerpolicy="no-referrer-when-downgrade" loading="lazy"></iframe>
-              </div>
-            </div>
-
             <!-- Kartu Info Default saat embed belum dibuka -->
             <div id="agen-placeholder-card" class="bg-white rounded-2xl border border-slate-200 p-5 md:p-6 space-y-4">
               <div class="flex items-start gap-3">
@@ -582,9 +548,9 @@
                   class="bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl inline-flex items-center gap-1.5 shadow-sm transition">
                   <i class="fa-solid fa-arrow-up-right-from-square"></i> Buka isipulsa.web.id Sekarang
                 </a>
-                <button type="button" onclick="toggleAgenEmbed(true)"
+                <button type="button" onclick="openAgenPopup()"
                   class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold px-4 py-2.5 rounded-xl inline-flex items-center gap-1.5 transition">
-                  <i class="fa-solid fa-display"></i> Coba Tampilkan di Dalam Aplikasi
+                  <i class="fa-solid fa-window-restore"></i> Jendela Pendamping
                 </button>
               </div>
             </div>
@@ -2009,7 +1975,7 @@
       if (!snap.exists) {
         await META_REF.set({
           app: "Ani_Rdf digital",
-          version: "3.4-cloud-agen-pulsa",
+          version: "3.5-cloud-agen-pulsa",
           wallets: { Tunai: 0, DANA: 0, BCA: 0, "Agen Pulsa": 0 },
           accounts: JSON.parse(JSON.stringify(INITIAL_ACCOUNTS)),
           adminPinHash: DEFAULT_PIN_HASH,
@@ -2082,7 +2048,7 @@
       // Pakai merge: true agar adminPinHash, pinIsDefault, dan kasirPerms TIDAK pernah tertimpa!
       batch.set(META_REF, {
         app: "Ani_Rdf digital",
-        version: "3.4-cloud-agen-pulsa",
+        version: "3.5-cloud-agen-pulsa",
         wallets: nextWallets,
         accounts: nextAccounts,
         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -2103,9 +2069,6 @@
 
     // ==================== NAVIGASI & MODAL ====================
     const AGEN_PULSA_URL = "https://isipulsa.web.id";
-    let agenEmbedVisible = false;
-    let agenEmbedLoaded = false;
-
     function openAgenPopup() {
       const w = Math.min(480, Math.max(360, window.screen.availWidth - 40));
       const h = Math.min(820, Math.max(600, window.screen.availHeight - 60));
@@ -2138,34 +2101,6 @@
       } else {
         fallback();
       }
-    }
-
-    function toggleAgenEmbed(forceState) {
-      agenEmbedVisible = typeof forceState === "boolean" ? forceState : !agenEmbedVisible;
-      const panel = document.getElementById("agen-embed-panel");
-      const holder = document.getElementById("agen-placeholder-card");
-      const lbl = document.getElementById("btn-agen-embed-label");
-      const frame = document.getElementById("agen-iframe");
-      panel.classList.toggle("hidden", !agenEmbedVisible);
-      holder.classList.toggle("hidden", agenEmbedVisible);
-      lbl.textContent = agenEmbedVisible ? "Sembunyikan" : "Tampilkan di Sini";
-      if (agenEmbedVisible && !agenEmbedLoaded) {
-        frame.src = AGEN_PULSA_URL;
-        agenEmbedLoaded = true;
-      }
-    }
-
-    function reloadAgenEmbed() {
-      const frame = document.getElementById("agen-iframe");
-      frame.src = AGEN_PULSA_URL;
-      agenEmbedLoaded = true;
-      showToast("Memuat ulang isipulsa.web.id...");
-    }
-
-    function updateAgenFrameHeight() {
-      const sel = document.getElementById("agen-frame-height");
-      const frame = document.getElementById("agen-iframe");
-      if (sel && frame) frame.style.height = sel.value + "px";
     }
 
     function switchTab(tab) {
@@ -3260,7 +3195,7 @@
         const batch = db.batch();
         batch.set(META_REF, {
           app: "Ani_Rdf digital",
-          version: "3.4-cloud-agen-pulsa",
+          version: "3.5-cloud-agen-pulsa",
           wallets: nextWallets,
           accounts: nextAccounts,
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -3587,7 +3522,7 @@
         };
         await META_REF.set({
           app: "Ani_Rdf digital",
-          version: "3.4-cloud-agen-pulsa",
+          version: "3.5-cloud-agen-pulsa",
           wallets: nextWallets,
           accounts: json.accounts,
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -3605,7 +3540,7 @@
       try {
         await META_REF.set({
           app: "Ani_Rdf digital",
-          version: "3.4-cloud-agen-pulsa",
+          version: "3.5-cloud-agen-pulsa",
           wallets: { Tunai: 0, DANA: 0, BCA: 0, "Agen Pulsa": 0 },
           accounts: JSON.parse(JSON.stringify(INITIAL_ACCOUNTS)),
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
